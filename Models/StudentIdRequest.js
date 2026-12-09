@@ -1,0 +1,57 @@
+const mongoose = require("mongoose");
+
+const studentIdRequestSchema = new mongoose.Schema(
+  {
+    fullName: {
+      type: String,
+      required: true,
+      trim: true
+    },
+
+    className: {
+      type: String,
+      required: true,
+      trim: true
+    },
+
+    attemptedStudentId: {
+      type: String,
+      default: "",
+      trim: true
+    },
+
+    trackingCode: {
+      type: String,
+      required: true,
+      unique: true
+    },
+
+    status: {
+      type: String,
+      enum: ["pending", "resolved", "dismissed"],
+      default: "pending"
+    },
+
+    resolvedStudentId: {
+      type: String,
+      default: ""
+    },
+
+    resolvedBy: {
+      type: String,
+      default: ""
+    },
+
+    resolvedAt: {
+      type: Date,
+      default: null
+    }
+  },
+  {
+    timestamps: true
+  }
+);
+
+module.exports =
+  mongoose.models.StudentIdRequest ||
+  mongoose.model("StudentIdRequest", studentIdRequestSchema);

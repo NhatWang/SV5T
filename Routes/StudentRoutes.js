@@ -19,6 +19,8 @@ const {
 const ClassSupport = require("../Models/ClassSupport");
 const globalSupport = require("../Utils/globalSupport");
 
+const StudentIdRequest = require("../Models/StudentIdRequest");
+
 const router = express.Router();
 
 // ===============================
@@ -128,6 +130,110 @@ router.post("/check-mssv", async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Lỗi server khi kiểm tra MSSV"
+    });
+  }
+});
+
+// ===============================
+// 1b. GỬI YÊU CẦU TRA CỨU MSSV (không tìm thấy mã số sinh viên)
+// ===============================
+
+function generateTrackingCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // bỏ ký tự dễ nhầm lẫn (0,O,1,I)
+  let code = "";
+  for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
+}
+
+async function generateUniqueTrackingCode() {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const code = generateTrackingCode();
+    const exists = await StudentIdRequest.exists({ trackingCode: code });
+    if (!exists) return code;
+  }
+  throw new Error("Không thể tạo mã theo dõi, vui lòng thử lại.");
+}
+
+router.post("/request-mssv", async (req, res) => {
+  try {
+    const { fullName, className, attemptedStudentId } = req.body;
+
+    if (!fullName || !String(fullName).trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Vui lòng nhập họ và tên"
+      });
+    }
+
+    if (!className || !String(className).trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Vui lòng nhập lớp/chi Hội"
+      });
+    }
+
+    const trackingCode = await generateUniqueTrackingCode();
+
+    await StudentIdRequest.create({
+      fullName: String(fullName).trim(),
+      className: String(className).trim(),
+      attemptedStudentId: String(attemptedStudentId || "").trim(),
+      trackingCode
+    });
+
+    res.json({
+      success: true,
+      message: "Đã gửi yêu cầu. Admin chi Hội sẽ tra cứu và phản hồi cho bạn.",
+      trackingCode
+    });
+  } catch (error) {
+    console.error("Request MSSV error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Lỗi server khi gửi yêu cầu"
+    });
+  }
+});
+
+// ===============================
+// 1c. TRA CỨU TRẠNG THÁI YÊU CẦU BẰNG MÃ THEO DÕI
+// ===============================
+router.post("/request-mssv/status", async (req, res) => {
+  try {
+    const { trackingCode } = req.body;
+
+    if (!trackingCode || !String(trackingCode).trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Vui lòng nhập mã theo dõi"
+      });
+    }
+
+    const request = await StudentIdRequest.findOne({
+      trackingCode: String(trackingCode).trim().toUpperCase()
+    });
+
+    if (!request) {
+      return res.status(404).json({
+        success: false,
+        message: "Không tìm thấy yêu cầu với mã theo dõi này"
+      });
+    }
+
+    res.json({
+      success: true,
+      status: request.status,
+      resolvedStudentId: request.resolvedStudentId || "",
+      fullName: request.fullName,
+      className: request.className
+    });
+  } catch (error) {
+    console.error("Check request MSSV status error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Lỗi server khi tra cứu trạng thái"
     });
   }
 });

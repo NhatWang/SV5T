@@ -180,6 +180,10 @@ function showAdminTab(tabId, button) {
     loadCheckinSessions();
   }
 
+  if (tabId === "mssvRequests") {
+    loadMssvRequests();
+  }
+
   if (window.innerWidth <= 768) closeSidebar();
 }
 
@@ -436,6 +440,21 @@ async function fetchPendingBadge() {
     if (centralBadge) {
       centralBadge.textContent = data.centralPending;
       centralBadge.classList.toggle("hidden", data.centralPending === 0);
+    }
+  } catch {}
+
+  try {
+    const res = await fetch("/api/admin-dashboard/mssv-requests?status=pending", { credentials: "include" });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data.success) return;
+
+    const badge = document.getElementById("mssvRequestsPendingBadge");
+    const count = (data.requests || []).length;
+
+    if (badge) {
+      badge.textContent = count;
+      badge.classList.toggle("hidden", count === 0);
     }
   } catch {}
 }
@@ -2814,6 +2833,135 @@ async function loadMaintenanceStatus() {
     }
   } catch (e) {
     console.error("Load maintenance status error:", e);
+  }
+}
+
+async function loadMssvRequests() {
+  const listEl = document.getElementById("mssvRequestsList");
+  const statusFilter = document.getElementById("mssvRequestsStatusFilter")?.value || "pending";
+
+  if (!listEl) return;
+
+  listEl.innerHTML = "Đang tải...";
+
+  try {
+    const res = await fetch(`/api/admin-dashboard/mssv-requests?status=${encodeURIComponent(statusFilter)}`, {
+      credentials: "include"
+    });
+    const data = await res.json();
+
+    if (!data.success) {
+      listEl.innerHTML = `<p>Không thể tải danh sách yêu cầu.</p>`;
+      return;
+    }
+
+    renderMssvRequests(data.requests || [], statusFilter);
+  } catch (error) {
+    console.error("Load MSSV requests error:", error);
+    listEl.innerHTML = `<p>Lỗi kết nối server.</p>`;
+  }
+}
+
+function renderMssvRequests(requests, statusFilter) {
+  const listEl = document.getElementById("mssvRequestsList");
+  if (!listEl) return;
+
+  if (requests.length === 0) {
+    listEl.innerHTML = `<p>Không có yêu cầu nào.</p>`;
+    return;
+  }
+
+  listEl.innerHTML = requests.map((item) => {
+    const createdAt = item.createdAt ? new Date(item.createdAt).toLocaleString("vi-VN") : "";
+
+    const actionsHtml = statusFilter === "pending"
+      ? `
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;">
+          <input type="text" id="resolveInput-${item._id}" placeholder="Nhập đúng MSSV"
+            style="padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:0.9rem;width:160px;" />
+          <button onclick="resolveMssvRequest('${item._id}')">Xác nhận MSSV</button>
+          <button onclick="dismissMssvRequest('${item._id}')" style="background:var(--surface);color:var(--text-primary);border:1px solid var(--border);">Huỷ</button>
+        </div>
+      `
+      : `
+        <p style="margin:10px 0 0;font-size:0.88rem;color:var(--text-secondary);">
+          ${item.status === "resolved"
+            ? `Đã xác nhận MSSV: <strong>${item.resolvedStudentId}</strong>`
+            : "Đã huỷ"}
+          ${item.resolvedBy ? ` — bởi ${item.resolvedBy}` : ""}
+        </p>
+      `;
+
+    return `
+      <div class="criterion-card" style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+          <div>
+            <div style="font-weight:600;">${item.fullName}</div>
+            <div style="font-size:0.88rem;color:var(--text-secondary);">
+              Lớp/chi Hội: ${item.className}
+              ${item.attemptedStudentId ? ` · MSSV đã nhập: ${item.attemptedStudentId}` : ""}
+            </div>
+          </div>
+          <div style="font-size:0.82rem;color:var(--text-secondary);">${createdAt}</div>
+        </div>
+        ${actionsHtml}
+      </div>
+    `;
+  }).join("");
+}
+
+async function resolveMssvRequest(id) {
+  const input = document.getElementById(`resolveInput-${id}`);
+  const resolvedStudentId = input ? input.value.trim() : "";
+
+  if (!resolvedStudentId) {
+    alert("Vui lòng nhập MSSV để xác nhận.");
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/admin-dashboard/mssv-requests/${id}/resolve`, {
+      method: "PATCH",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ resolvedStudentId })
+    });
+    const data = await res.json();
+
+    if (!data.success) {
+      alert(data.message || "Không thể xác nhận yêu cầu.");
+      return;
+    }
+
+    alert(data.message);
+    loadMssvRequests();
+    fetchPendingBadge();
+  } catch (error) {
+    console.error("Resolve MSSV request error:", error);
+    alert("Lỗi kết nối server.");
+  }
+}
+
+async function dismissMssvRequest(id) {
+  if (!confirm("Huỷ yêu cầu này?")) return;
+
+  try {
+    const res = await fetch(`/api/admin-dashboard/mssv-requests/${id}/dismiss`, {
+      method: "PATCH",
+      credentials: "include"
+    });
+    const data = await res.json();
+
+    if (!data.success) {
+      alert(data.message || "Không thể huỷ yêu cầu.");
+      return;
+    }
+
+    loadMssvRequests();
+    fetchPendingBadge();
+  } catch (error) {
+    console.error("Dismiss MSSV request error:", error);
+    alert("Lỗi kết nối server.");
   }
 }
 

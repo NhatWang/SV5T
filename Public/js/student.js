@@ -1,5 +1,6 @@
 let currentStudentId = "";
 let currentHasPassword = false;
+let failedMssvAttempts = 0;
 
 // ─────────────────────────────
 // SESSION HELPERS
@@ -130,9 +131,18 @@ async function checkMSSV() {
     const data = await res.json();
 
     if (!data.success) {
+      failedMssvAttempts += 1;
       showMessage(message1, data.message, "error");
+
+      if (failedMssvAttempts >= 2) {
+        document.getElementById("requestMssvLink")?.classList.remove("hidden");
+      }
+
       return;
     }
+
+    failedMssvAttempts = 0;
+    document.getElementById("requestMssvLink")?.classList.add("hidden");
 
     currentStudentId = data.studentId;
     currentHasPassword = data.hasPassword;
@@ -145,6 +155,135 @@ async function checkMSSV() {
   } catch (error) {
     console.error("Check MSSV error:", error);
     showMessage(message1, "Không thể kết nối server", "error");
+  }
+}
+
+// ── GỬI YÊU CẦU TRA CỨU MSSV ──
+
+function showRequestMssvForm() {
+  const messageEl = document.getElementById("requestMssvMessage");
+  if (messageEl) {
+    messageEl.textContent = "";
+    messageEl.className = "";
+  }
+
+  document.getElementById("requestFullName").value = "";
+  document.getElementById("requestClassName").value = "";
+
+  document.getElementById("requestMssvFormInputs")?.classList.remove("hidden");
+  document.getElementById("requestMssvSuccessBox")?.classList.add("hidden");
+
+  showStep("requestMssvForm");
+}
+
+function cancelRequestMssvForm() {
+  showStep("step1");
+}
+
+async function submitRequestMssv() {
+  const fullName = document.getElementById("requestFullName").value.trim();
+  const className = document.getElementById("requestClassName").value.trim();
+  const attemptedStudentId = document.getElementById("studentId")?.value.trim() || "";
+  const messageEl = document.getElementById("requestMssvMessage");
+
+  messageEl.textContent = "";
+  messageEl.className = "";
+
+  if (!fullName) {
+    showMessage(messageEl, "Vui lòng nhập họ và tên", "error");
+    return;
+  }
+
+  if (!className) {
+    showMessage(messageEl, "Vui lòng nhập lớp/chi Hội", "error");
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/student/request-mssv", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fullName, className, attemptedStudentId })
+    });
+
+    const data = await res.json();
+
+    if (!data.success) {
+      showMessage(messageEl, data.message, "error");
+      return;
+    }
+
+    document.getElementById("requestMssvTrackingCode").textContent = data.trackingCode;
+    document.getElementById("requestMssvFormInputs")?.classList.add("hidden");
+    document.getElementById("requestMssvSuccessBox")?.classList.remove("hidden");
+  } catch (error) {
+    console.error("Request MSSV error:", error);
+    showMessage(messageEl, "Không thể kết nối server", "error");
+  }
+}
+
+// ── TRA CỨU TRẠNG THÁI YÊU CẦU ──
+
+function showCheckRequestStatusForm() {
+  const messageEl = document.getElementById("checkRequestStatusMessage");
+  if (messageEl) {
+    messageEl.textContent = "";
+    messageEl.className = "";
+  }
+
+  document.getElementById("statusTrackingCode").value = "";
+
+  showStep("checkRequestStatusForm");
+}
+
+function cancelCheckRequestStatusForm() {
+  showStep("step1");
+}
+
+async function checkRequestStatus() {
+  const trackingCode = document.getElementById("statusTrackingCode").value.trim();
+  const messageEl = document.getElementById("checkRequestStatusMessage");
+
+  messageEl.textContent = "";
+  messageEl.className = "";
+
+  if (!trackingCode) {
+    showMessage(messageEl, "Vui lòng nhập mã theo dõi", "error");
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/student/request-mssv/status", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ trackingCode })
+    });
+
+    const data = await res.json();
+
+    if (!data.success) {
+      showMessage(messageEl, data.message, "error");
+      return;
+    }
+
+    if (data.status === "pending") {
+      showMessage(messageEl, "Yêu cầu của bạn đang chờ admin xử lý. Vui lòng quay lại sau.", "error");
+      return;
+    }
+
+    if (data.status === "resolved") {
+      showMessage(
+        messageEl,
+        `Đã xác nhận! Mã số sinh viên của bạn là: ${data.resolvedStudentId}. Hãy quay lại đăng nhập bằng MSSV này.`,
+        "success"
+      );
+      return;
+    }
+
+    showMessage(messageEl, "Yêu cầu này đã bị huỷ. Vui lòng liên hệ admin chi Hội để được hỗ trợ.", "error");
+  } catch (error) {
+    console.error("Check request status error:", error);
+    showMessage(messageEl, "Không thể kết nối server", "error");
   }
 }
 
@@ -425,7 +564,9 @@ function showStep(stepId) {
     "step2",
     "createPasswordForm",
     "loginForm",
-    "resetPasswordForm"
+    "resetPasswordForm",
+    "requestMssvForm",
+    "checkRequestStatusForm"
   ];
 
   allSteps.forEach((id) => {
@@ -459,6 +600,9 @@ document.addEventListener("DOMContentLoaded", () => {
   bindEnter("resetCode",          () => document.getElementById("resetNewPassword")?.focus());
   bindEnter("resetNewPassword",   () => document.getElementById("resetConfirmPassword")?.focus());
   bindEnter("resetConfirmPassword", resetPassword);
+  bindEnter("requestFullName",      () => document.getElementById("requestClassName")?.focus());
+  bindEnter("requestClassName",     submitRequestMssv);
+  bindEnter("statusTrackingCode",   checkRequestStatus);
 });
 
 function showMessage(el, text, type) {

@@ -52,6 +52,8 @@ const { invalidateMaintenanceCache } = require("../Middlewares/maintenanceMiddle
 const AIReviewLog = require("../Models/AIReviewLog");
 const { callAzureOpenAI } = require("../Utils/azureAI");
 
+const StudentIdRequest = require("../Models/StudentIdRequest");
+
 const ClassSupport = require("../Models/ClassSupport");
 
 const {
@@ -3788,6 +3790,129 @@ router.patch(
     } catch (error) {
       console.error("Patch maintenance mode error:", error);
       res.status(500).json({ success: false, message: "Lỗi server." });
+    }
+  }
+);
+
+// ===============================
+// YÊU CẦU TRA CỨU MSSV (sinh viên không tìm thấy mã số)
+// ===============================
+router.get(
+  "/mssv-requests",
+  requireAdminAuth,
+  async (req, res) => {
+    try {
+      const status = ["pending", "resolved", "dismissed"].includes(req.query.status)
+        ? req.query.status
+        : "pending";
+
+      const filter = { status };
+
+      if (req.admin.role === "admin") {
+        filter.className = req.admin.className;
+      }
+
+      const requests = await StudentIdRequest.find(filter)
+        .sort({ createdAt: -1 })
+        .lean();
+
+      res.json({ success: true, requests });
+    } catch (error) {
+      console.error("Get MSSV requests error:", error);
+      res.status(500).json({ success: false, message: "Lỗi server khi lấy danh sách yêu cầu." });
+    }
+  }
+);
+
+router.patch(
+  "/mssv-requests/:id/resolve",
+  requireAdminAuth,
+  async (req, res) => {
+    try {
+      const { resolvedStudentId } = req.body;
+
+      if (!resolvedStudentId || !String(resolvedStudentId).trim()) {
+        return res.status(400).json({ success: false, message: "Vui lòng nhập MSSV để xác nhận." });
+      }
+
+      const request = await StudentIdRequest.findById(req.params.id);
+
+      if (!request) {
+        return res.status(404).json({ success: false, message: "Không tìm thấy yêu cầu." });
+      }
+
+      if (req.admin.role === "admin" && request.className !== req.admin.className) {
+        return res.status(403).json({ success: false, message: "Bạn chỉ được xử lý yêu cầu của chi Hội mình." });
+      }
+
+      const resolvedStudentIdTrimmed = String(resolvedStudentId).trim();
+
+      let student = await Student.findOne({ studentId: resolvedStudentIdTrimmed });
+      let createdNewStudent = false;
+
+      if (!student) {
+        student = await Student.create({
+          studentId: resolvedStudentIdTrimmed,
+          fullName: request.fullName,
+          className: request.className,
+          isActivated: false,
+          password: null,
+          sv5tStatus: "not_started",
+          sv5tProgress: {},
+          totalCompletedCriteria: 0,
+          progressPercent: 0,
+          createdAt: new Date()
+        });
+        createdNewStudent = true;
+      }
+
+      request.status = "resolved";
+      request.resolvedStudentId = resolvedStudentIdTrimmed;
+      request.resolvedBy = req.admin.username;
+      request.resolvedAt = new Date();
+
+      await request.save();
+
+      res.json({
+        success: true,
+        message: createdNewStudent
+          ? `MSSV ${resolvedStudentIdTrimmed} chưa có trong hệ thống nên đã được tạo mới cùng thông tin của yêu cầu.`
+          : "Đã xác nhận MSSV cho yêu cầu.",
+        createdNewStudent,
+        request
+      });
+    } catch (error) {
+      console.error("Resolve MSSV request error:", error);
+      res.status(500).json({ success: false, message: "Lỗi server khi xác nhận yêu cầu." });
+    }
+  }
+);
+
+router.patch(
+  "/mssv-requests/:id/dismiss",
+  requireAdminAuth,
+  async (req, res) => {
+    try {
+      const request = await StudentIdRequest.findById(req.params.id);
+
+      if (!request) {
+        return res.status(404).json({ success: false, message: "Không tìm thấy yêu cầu." });
+      }
+
+      if (req.admin.role === "admin" && request.className !== req.admin.className) {
+        return res.status(403).json({ success: false, message: "Bạn chỉ được xử lý yêu cầu của chi Hội mình." });
+      }
+
+      request.status = "dismissed";
+      request.resolvedBy = req.admin.username;
+      request.resolvedAt = new Date();
+
+      await request.save();
+
+      res.json({ success: true, message: "Đã huỷ yêu cầu." });
+    } catch (error) {
+      console.error("Dismiss MSSV request error:", error);
+      res.status(500).json({ success: false, message: "Lỗi server khi huỷ yêu cầu." });
     }
   }
 );

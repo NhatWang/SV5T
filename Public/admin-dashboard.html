@@ -79,6 +79,11 @@
         Check-in hoạt động
       </button>
 
+      <button id="mssvRequestsTabBtn" class="tab-btn" onclick="showAdminTab('mssvRequests', this)">
+        Yêu cầu tra cứu MSSV
+        <span id="mssvRequestsPendingBadge" class="sidebar-badge hidden"></span>
+      </button>
+
       <button class="logout-btn" onclick="logoutAdmin()">
         Đăng xuất
       </button>
@@ -341,6 +346,29 @@
     </div>
   </div>
 </section>
+
+      <section id="mssvRequests" class="tab-content">
+        <h1>Yêu cầu tra cứu MSSV</h1>
+
+        <div class="criterion-card">
+          <p style="margin:0 0 12px;color:var(--text-secondary);font-size:0.93rem;">
+            Danh sách sinh viên không tìm thấy MSSV và đã gửi yêu cầu nhờ admin tra cứu.
+            Nhập MSSV để xác nhận — nếu MSSV đã có sẵn trong hệ thống sẽ chỉ xác nhận lại,
+            nếu chưa có sẽ tự động tạo mới sinh viên đó cùng họ tên/lớp trong yêu cầu.
+            Huỷ nếu thông tin không hợp lệ.
+          </p>
+
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <select id="mssvRequestsStatusFilter" onchange="loadMssvRequests()" style="padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:0.9rem;">
+              <option value="pending">Đang chờ xử lý</option>
+              <option value="resolved">Đã xác nhận MSSV</option>
+              <option value="dismissed">Đã huỷ</option>
+            </select>
+          </div>
+
+          <div id="mssvRequestsList"></div>
+        </div>
+      </section>
 
       <section id="collective" class="tab-content">
         <h1>Tiến độ tập thể</h1>

@@ -28,6 +28,81 @@
       <button onclick="checkMSSV()">Tiếp tục</button>
 
       <p id="message1"></p>
+
+      <p id="requestMssvLink" class="hidden">
+        <button type="button" class="btn-link" onclick="showRequestMssvForm()">
+          Không tìm thấy mã số sinh viên ư? Nhấp vào đây để gửi yêu cầu
+        </button>
+      </p>
+
+      <p>
+        <button type="button" class="btn-link" onclick="showCheckRequestStatusForm()">
+          Đã gửi yêu cầu trước đó? Tra cứu trạng thái tại đây
+        </button>
+      </p>
+    </div>
+
+    <!-- ── GỬI YÊU CẦU TRA CỨU MSSV ── -->
+    <div id="requestMssvForm" class="hidden">
+      <h2>Gửi yêu cầu tra cứu MSSV</h2>
+
+      <div id="requestMssvFormInputs">
+        <p class="hint">
+          Điền thông tin bên dưới, admin chi Hội sẽ tra cứu và xác nhận lại mã số sinh viên cho bạn.
+        </p>
+
+        <label for="requestFullName">Họ và tên</label>
+        <input
+          type="text"
+          id="requestFullName"
+          placeholder="Nhập họ và tên đầy đủ"
+        />
+
+        <label for="requestClassName">Lớp/chi Hội</label>
+        <input
+          type="text"
+          id="requestClassName"
+          placeholder="VD: HH20A"
+        />
+
+        <button onclick="submitRequestMssv()">Gửi yêu cầu</button>
+
+        <p id="requestMssvMessage"></p>
+      </div>
+
+      <div id="requestMssvSuccessBox" class="hidden">
+        <p class="hint">
+          Đã gửi yêu cầu thành công. Hãy lưu lại mã theo dõi bên dưới để tra cứu kết quả sau này:
+        </p>
+        <p class="reset-account-badge" style="font-size:1.1rem;letter-spacing:1px;">
+          <strong id="requestMssvTrackingCode"></strong>
+        </p>
+      </div>
+
+      <button class="btn-ghost" onclick="cancelRequestMssvForm()">Quay lại đăng nhập</button>
+    </div>
+
+    <!-- ── TRA CỨU TRẠNG THÁI YÊU CẦU ── -->
+    <div id="checkRequestStatusForm" class="hidden">
+      <h2>Tra cứu trạng thái yêu cầu</h2>
+
+      <p class="hint">
+        Nhập mã theo dõi đã nhận được khi gửi yêu cầu để xem kết quả.
+      </p>
+
+      <label for="statusTrackingCode">Mã theo dõi</label>
+      <input
+        type="text"
+        id="statusTrackingCode"
+        placeholder="VD: AB12CD34"
+        style="text-transform:uppercase;"
+      />
+
+      <button onclick="checkRequestStatus()">Tra cứu</button>
+
+      <p id="checkRequestStatusMessage"></p>
+
+      <button class="btn-ghost" onclick="cancelCheckRequestStatusForm()">Quay lại đăng nhập</button>
     </div>
 
     <!-- ── BƯỚC 2: Xác nhận danh tính ── -->
