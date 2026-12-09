@@ -152,15 +152,6 @@
           <p id="requestMssvMessage"></p>
         </div>
 
-        <div id="requestMssvSuccessBox" class="hidden">
-          <p class="hint">
-            Đã gửi yêu cầu thành công. Hãy lưu lại mã theo dõi bên dưới để tra cứu kết quả sau này:
-          </p>
-          <p class="reset-account-badge" style="font-size:1.05rem;letter-spacing:1.2px;margin-bottom:14px;">
-            <strong id="requestMssvTrackingCode"></strong>
-          </p>
-        </div>
-
         <button type="button" class="btn-ghost" onclick="cancelRequestMssvForm()">Quay lại đăng nhập</button>
       </div>
 
@@ -407,6 +398,27 @@
     <p>© 2026 SV5T Khoa Hóa học — Liên Chi Hội Sinh viên Khoa Hóa học, Trường ĐH Khoa học Tự nhiên ĐHQG-HCM.</p>
     <p>Phát triển nhằm hỗ trợ quá trình theo dõi và xét thưởng Sinh viên 5 tốt.</p>
   </footer>
+
+  <!-- ── MODAL: MÃ THEO DÕI YÊU CẦU TRA CỨU MSSV ── -->
+  <div id="mssvCodeModal" class="modal-overlay hidden">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mssvCodeModalTitle">
+      <h3 id="mssvCodeModalTitle">Đã gửi yêu cầu thành công</h3>
+
+      <p class="hint">Đây là mã theo dõi của bạn:</p>
+
+      <p class="reset-account-badge" style="font-size:1.3rem;letter-spacing:2px;margin-bottom:14px;">
+        <strong id="requestMssvTrackingCode"></strong>
+      </p>
+
+      <p id="requestMssvDeadline" class="hint"></p>
+
+      <p class="modal-warning">
+        ⚠️ Vui lòng lưu lại mã này để tra cứu kết quả sau. Mã sẽ không hiển thị lại sau khi bạn đóng cửa sổ này.
+      </p>
+
+      <button type="button" onclick="closeMssvCodeModal()">Tôi đã lưu mã, đóng lại</button>
+    </div>
+  </div>
 
   <script src="./js/maintenance-check.js"></script>
   <script src="./js/student.js"></script>

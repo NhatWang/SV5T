@@ -3816,7 +3816,14 @@ router.get(
         .sort({ createdAt: -1 })
         .lean();
 
-      res.json({ success: true, requests });
+      const now = Date.now();
+
+      const requestsWithOverdue = requests.map((item) => ({
+        ...item,
+        isOverdue: item.status === "pending" && now > new Date(item.deadlineAt).getTime()
+      }));
+
+      res.json({ success: true, requests: requestsWithOverdue });
     } catch (error) {
       console.error("Get MSSV requests error:", error);
       res.status(500).json({ success: false, message: "Lỗi server khi lấy danh sách yêu cầu." });

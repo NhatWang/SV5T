@@ -62,6 +62,57 @@ body {
 }
 
 /* ==========================================================================
+   MODAL: MÃ THEO DÕI YÊU CẦU TRA CỨU MSSV
+   ========================================================================== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 28px 26px 24px;
+  text-align: center;
+}
+
+.modal-card h3 {
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+  color: var(--text-main);
+}
+
+.modal-card .hint {
+  text-align: center;
+}
+
+.modal-warning {
+  margin: 14px 0 20px;
+  padding: 12px 14px;
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-sm);
+  color: var(--danger);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.modal-card button {
+  width: 100%;
+}
+
+/* ==========================================================================
    MAIN SPLIT SHELL
    ========================================================================== */
 .auth-shell {

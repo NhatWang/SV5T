@@ -26,6 +26,11 @@ const studentIdRequestSchema = new mongoose.Schema(
       unique: true
     },
 
+    deadlineAt: {
+      type: Date,
+      required: true
+    },
+
     status: {
       type: String,
       enum: ["pending", "resolved", "dismissed"],

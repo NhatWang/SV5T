@@ -154,6 +154,8 @@ async function generateUniqueTrackingCode() {
   throw new Error("Không thể tạo mã theo dõi, vui lòng thử lại.");
 }
 
+const REQUEST_SLA_MINUTES = 30;
+
 router.post("/request-mssv", async (req, res) => {
   try {
     const { fullName, className, attemptedStudentId } = req.body;
@@ -173,18 +175,22 @@ router.post("/request-mssv", async (req, res) => {
     }
 
     const trackingCode = await generateUniqueTrackingCode();
+    const deadlineAt = new Date(Date.now() + REQUEST_SLA_MINUTES * 60 * 1000);
 
     await StudentIdRequest.create({
       fullName: String(fullName).trim(),
       className: String(className).trim(),
       attemptedStudentId: String(attemptedStudentId || "").trim(),
-      trackingCode
+      trackingCode,
+      deadlineAt
     });
 
     res.json({
       success: true,
-      message: "Đã gửi yêu cầu. Admin chi Hội sẽ tra cứu và phản hồi cho bạn.",
-      trackingCode
+      message: `Đã gửi yêu cầu. Admin chi Hội sẽ xử lý trong tối đa ${REQUEST_SLA_MINUTES} phút.`,
+      trackingCode,
+      deadlineAt,
+      slaMinutes: REQUEST_SLA_MINUTES
     });
   } catch (error) {
     console.error("Request MSSV error:", error);
@@ -226,7 +232,9 @@ router.post("/request-mssv/status", async (req, res) => {
       status: request.status,
       resolvedStudentId: request.resolvedStudentId || "",
       fullName: request.fullName,
-      className: request.className
+      className: request.className,
+      deadlineAt: request.deadlineAt,
+      isOverdue: request.status === "pending" && Date.now() > new Date(request.deadlineAt).getTime()
     });
   } catch (error) {
     console.error("Check request MSSV status error:", error);

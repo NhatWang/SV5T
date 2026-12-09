@@ -170,9 +170,6 @@ function showRequestMssvForm() {
   document.getElementById("requestFullName").value = "";
   document.getElementById("requestClassName").value = "";
 
-  document.getElementById("requestMssvFormInputs")?.classList.remove("hidden");
-  document.getElementById("requestMssvSuccessBox")?.classList.add("hidden");
-
   showStep("requestMssvForm");
 }
 
@@ -213,13 +210,36 @@ async function submitRequestMssv() {
       return;
     }
 
-    document.getElementById("requestMssvTrackingCode").textContent = data.trackingCode;
-    document.getElementById("requestMssvFormInputs")?.classList.add("hidden");
-    document.getElementById("requestMssvSuccessBox")?.classList.remove("hidden");
+    openMssvCodeModal(data);
   } catch (error) {
     console.error("Request MSSV error:", error);
     showMessage(messageEl, "Không thể kết nối server", "error");
   }
+}
+
+// ── MODAL: MÃ THEO DÕI (phải đóng thủ công) ──
+
+function openMssvCodeModal(data) {
+  document.getElementById("requestMssvTrackingCode").textContent = data.trackingCode;
+
+  const deadlineEl = document.getElementById("requestMssvDeadline");
+  if (deadlineEl) {
+    const deadlineTime = new Date(data.deadlineAt).toLocaleTimeString("vi-VN", {
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+    deadlineEl.textContent =
+      `Admin chi Hội sẽ xử lý trong tối đa ${data.slaMinutes} phút (trước ${deadlineTime}).`;
+  }
+
+  // Chuẩn bị sẵn màn hình đăng nhập phía sau — modal chỉ đóng khi sinh viên tự bấm nút,
+  // không tự động đóng/điều hướng để đảm bảo họ đã đọc và lưu lại mã theo dõi.
+  showStep("step1");
+  document.getElementById("mssvCodeModal")?.classList.remove("hidden");
+}
+
+function closeMssvCodeModal() {
+  document.getElementById("mssvCodeModal")?.classList.add("hidden");
 }
 
 // ── TRA CỨU TRẠNG THÁI YÊU CẦU ──
@@ -267,7 +287,18 @@ async function checkRequestStatus() {
     }
 
     if (data.status === "pending") {
-      showMessage(messageEl, "Yêu cầu của bạn đang chờ admin xử lý. Vui lòng quay lại sau.", "error");
+      const deadlineTime = new Date(data.deadlineAt).toLocaleTimeString("vi-VN", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      showMessage(
+        messageEl,
+        data.isOverdue
+          ? `Yêu cầu đã quá thời gian xử lý cam kết (hạn xử lý: ${deadlineTime}). Vui lòng liên hệ trực tiếp admin chi Hội để được hỗ trợ nhanh hơn.`
+          : `Yêu cầu của bạn đang chờ admin xử lý, dự kiến xong trước ${deadlineTime}. Vui lòng quay lại sau.`,
+        "error"
+      );
       return;
     }
 

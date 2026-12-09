@@ -2873,6 +2873,17 @@ function renderMssvRequests(requests, statusFilter) {
 
   listEl.innerHTML = requests.map((item) => {
     const createdAt = item.createdAt ? new Date(item.createdAt).toLocaleString("vi-VN") : "";
+    const deadlineTime = item.deadlineAt
+      ? new Date(item.deadlineAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
+      : "";
+
+    const overdueBadge = (statusFilter === "pending" && item.isOverdue)
+      ? `<span style="background:var(--red,#dc2626);color:#fff;font-size:0.76rem;font-weight:600;padding:2px 8px;border-radius:999px;margin-left:8px;">Quá hạn xử lý</span>`
+      : "";
+
+    const deadlineLabel = (statusFilter === "pending" && deadlineTime)
+      ? `<div style="font-size:0.82rem;color:${item.isOverdue ? "var(--red,#dc2626)" : "var(--text-secondary)"};">Hạn xử lý: ${deadlineTime}</div>`
+      : "";
 
     const actionsHtml = statusFilter === "pending"
       ? `
@@ -2896,13 +2907,16 @@ function renderMssvRequests(requests, statusFilter) {
       <div class="criterion-card" style="margin-bottom:10px;">
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
           <div>
-            <div style="font-weight:600;">${item.fullName}</div>
+            <div style="font-weight:600;">${item.fullName}${overdueBadge}</div>
             <div style="font-size:0.88rem;color:var(--text-secondary);">
               Lớp/chi Hội: ${item.className}
               ${item.attemptedStudentId ? ` · MSSV đã nhập: ${item.attemptedStudentId}` : ""}
             </div>
           </div>
-          <div style="font-size:0.82rem;color:var(--text-secondary);">${createdAt}</div>
+          <div style="text-align:right;">
+            <div style="font-size:0.82rem;color:var(--text-secondary);">${createdAt}</div>
+            ${deadlineLabel}
+          </div>
         </div>
         ${actionsHtml}
       </div>
