@@ -3,302 +3,409 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Đăng nhập hệ thống Sinh viên 5 tốt khoa Hóa học</title>
+  <title>Đăng nhập hệ thống Sinh viên 5 tốt khoa Hóa học | HCMUS</title>
+  <link rel="icon" type="image/png" href="./images/Logo 2.png" />
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
-  <div class="login-brand">
-    <img src="./images/Logo 2.png" alt="Liên Chi Hội Khoa Hóa học" />
-    <span class="login-brand-title">LIÊN CHI HỘI<br>KHOA HÓA HỌC</span>
-  </div>
-  <div class="container">
+  <main class="auth-shell">
+    <!-- ── CỘT TRÁI: GIỚI THIỆU HỆ THỐNG (DESKTOP) ── -->
+    <section class="auth-hero" aria-label="Giới thiệu Cổng thông tin SV5T">
+      <div class="auth-hero-top">
+        <div class="login-brand">
+          <img src="./images/Logo 2.png" alt="Liên Chi Hội Khoa Hóa học" />
+          <span class="login-brand-title">LIÊN CHI HỘI<br />KHOA HÓA HỌC • HCMUS</span>
+        </div>
 
-    <!-- ── BƯỚC 1: Nhập MSSV ── -->
-    <div id="step1">
-      <h2>Đăng nhập sinh viên</h2>
-
-      <label for="studentId">Mã số sinh viên</label>
-      <input
-        type="text"
-        id="studentId"
-        placeholder="Nhập MSSV"
-        autocomplete="username"
-      />
-
-      <button onclick="checkMSSV()">Tiếp tục</button>
-
-      <p id="message1"></p>
-
-      <p id="requestMssvLink" class="hidden">
-        <button type="button" class="btn-link" onclick="showRequestMssvForm()">
-          Không tìm thấy mã số sinh viên ư? Nhấp vào đây để gửi yêu cầu
-        </button>
-      </p>
-
-      <p>
-        <button type="button" class="btn-link" onclick="showCheckRequestStatusForm()">
-          Đã gửi yêu cầu trước đó? Tra cứu trạng thái tại đây
-        </button>
-      </p>
-    </div>
-
-    <!-- ── GỬI YÊU CẦU TRA CỨU MSSV ── -->
-    <div id="requestMssvForm" class="hidden">
-      <h2>Gửi yêu cầu tra cứu MSSV</h2>
-
-      <div id="requestMssvFormInputs">
-        <p class="hint">
-          Điền thông tin bên dưới, admin chi Hội sẽ tra cứu và xác nhận lại mã số sinh viên cho bạn.
+        <span class="hero-badge">★ PHONG TRÀO SINH VIÊN 5 TỐT</span>
+        <h1 class="hero-title">Cổng thông tin Xét chọn Danh hiệu Sinh viên 5 Tốt</h1>
+        <p class="hero-subtitle">
+          Nền tảng số hỗ trợ sinh viên Khoa Hóa học theo dõi tiến độ rèn luyện, nộp minh chứng trực tuyến và xét duyệt hồ sơ đa cấp nhanh chóng, minh bạch.
         </p>
 
-        <label for="requestFullName">Họ và tên</label>
+        <div class="hero-features">
+          <div class="hero-feature-item">
+            <div class="hero-feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            </div>
+            <div class="hero-feature-text">
+              <strong>Theo dõi tiến độ 5 tiêu chuẩn theo thời gian thực</strong>
+              <span>Cập nhật tự động từ Cấp Trường đến Thành phố &amp; Trung ương</span>
+            </div>
+          </div>
+
+          <div class="hero-feature-item">
+            <div class="hero-feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            </div>
+            <div class="hero-feature-text">
+              <strong>Nộp minh chứng thông minh tích hợp AI OCR</strong>
+              <span>Tự động đọc giấy chứng nhận, bảng điểm &amp; kiểm tra tính hợp lệ</span>
+            </div>
+          </div>
+
+          <div class="hero-feature-item">
+            <div class="hero-feature-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            </div>
+            <div class="hero-feature-text">
+              <strong>Thông báo kết quả &amp; Điểm danh QR tình nguyện</strong>
+              <span>Nhận phản hồi tức thì từ Ban Thẩm định Chi hội và Liên Chi Hội</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-hero-bottom">
+        <div class="hero-criteria-pills">
+          <span class="hero-pill">1. Đạo đức tốt</span>
+          <span class="hero-pill">2. Học tập tốt</span>
+          <span class="hero-pill">3. Thể lực tốt</span>
+          <span class="hero-pill">4. Tình nguyện tốt</span>
+          <span class="hero-pill">5. Hội nhập tốt</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CỘT PHẢI: KHUNG ĐĂNG NHẬP SINH VIÊN ── -->
+    <div class="container">
+      <div class="card-topbar">
+        <span class="card-topbar-label">Hệ thống xét thưởng SV5T</span>
+        <span class="card-topbar-pill">KHOA HÓA HỌC</span>
+      </div>
+
+      <!-- Brand header hiển thị trên mobile/tablet -->
+      <div class="mobile-brand-header">
+        <img src="./images/Logo 2.png" alt="Liên Chi Hội Khoa Hóa học" />
+        <div class="mobile-brand-header-text">
+          <strong>LIÊN CHI HỘI KHOA HÓA HỌC</strong>
+          <span>Trường ĐH Khoa học Tự nhiên • ĐHQG-HCM</span>
+        </div>
+      </div>
+
+      <!-- ── BƯỚC 1: Nhập MSSV ── -->
+      <div id="step1">
+        <div class="step-header">
+          <span class="step-eyebrow">Bước 1 / 3 • Định danh</span>
+          <h2>Đăng nhập sinh viên</h2>
+          <p class="step-subtitle">Nhập Mã số sinh viên để kiểm tra hồ sơ và tiếp tục.</p>
+        </div>
+
+        <label for="studentId">Mã số sinh viên</label>
         <input
           type="text"
-          id="requestFullName"
-          placeholder="Nhập họ và tên đầy đủ"
+          id="studentId"
+          placeholder="VD: 22140001"
+          autocomplete="username"
         />
 
-        <label for="requestClassName">Lớp/chi Hội</label>
+        <button type="button" onclick="checkMSSV()">
+          <span>Tiếp tục</span>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </button>
+
+        <p id="message1"></p>
+
+        <div class="aux-links">
+          <p id="requestMssvLink" class="hidden">
+            <button type="button" class="btn-link" onclick="showRequestMssvForm()">
+              Không tìm thấy MSSV? Nhấp vào đây để gửi yêu cầu tra cứu
+            </button>
+          </p>
+
+          <p>
+            <button type="button" class="btn-link" onclick="showCheckRequestStatusForm()">
+              Đã gửi yêu cầu trước đó? Tra cứu trạng thái tại đây
+            </button>
+          </p>
+        </div>
+      </div>
+
+      <!-- ── GỬI YÊU CẦU TRA CỨU MSSV ── -->
+      <div id="requestMssvForm" class="hidden">
+        <div class="step-header">
+          <span class="step-eyebrow">Hỗ trợ tài khoản</span>
+          <h2>Yêu cầu tra cứu MSSV</h2>
+        </div>
+
+        <div id="requestMssvFormInputs">
+          <p class="hint">
+            Điền thông tin bên dưới, admin chi Hội sẽ tra cứu và xác nhận lại mã số sinh viên cho bạn.
+          </p>
+
+          <label for="requestFullName">Họ và tên</label>
+          <input
+            type="text"
+            id="requestFullName"
+            placeholder="Nhập họ và tên đầy đủ"
+          />
+
+          <label for="requestClassName">Lớp / Chi hội</label>
+          <input
+            type="text"
+            id="requestClassName"
+            placeholder="VD: 22HOH1"
+          />
+
+          <button type="button" onclick="submitRequestMssv()">Gửi yêu cầu</button>
+
+          <p id="requestMssvMessage"></p>
+        </div>
+
+        <div id="requestMssvSuccessBox" class="hidden">
+          <p class="hint">
+            Đã gửi yêu cầu thành công. Hãy lưu lại mã theo dõi bên dưới để tra cứu kết quả sau này:
+          </p>
+          <p class="reset-account-badge" style="font-size:1.05rem;letter-spacing:1.2px;margin-bottom:14px;">
+            <strong id="requestMssvTrackingCode"></strong>
+          </p>
+        </div>
+
+        <button type="button" class="btn-ghost" onclick="cancelRequestMssvForm()">Quay lại đăng nhập</button>
+      </div>
+
+      <!-- ── TRA CỨU TRẠNG THÁI YÊU CẦU ── -->
+      <div id="checkRequestStatusForm" class="hidden">
+        <div class="step-header">
+          <span class="step-eyebrow">Tra cứu hồ sơ</span>
+          <h2>Trạng thái yêu cầu MSSV</h2>
+        </div>
+
+        <p class="hint">
+          Nhập mã theo dõi đã nhận được khi gửi yêu cầu để xem kết quả.
+        </p>
+
+        <label for="statusTrackingCode">Mã theo dõi</label>
         <input
           type="text"
-          id="requestClassName"
-          placeholder="VD: HH20A"
+          id="statusTrackingCode"
+          placeholder="VD: AB12CD34"
+          style="text-transform:uppercase;"
         />
 
-        <button onclick="submitRequestMssv()">Gửi yêu cầu</button>
+        <button type="button" onclick="checkRequestStatus()">Tra cứu</button>
 
-        <p id="requestMssvMessage"></p>
+        <p id="checkRequestStatusMessage"></p>
+
+        <button type="button" class="btn-ghost" onclick="cancelCheckRequestStatusForm()">Quay lại đăng nhập</button>
       </div>
 
-      <div id="requestMssvSuccessBox" class="hidden">
+      <!-- ── BƯỚC 2: Xác nhận danh tính ── -->
+      <div id="step2" class="hidden">
+        <div class="step-header">
+          <span class="step-eyebrow">Bước 2 / 3 • Xác thực</span>
+          <h2>Xác nhận danh tính</h2>
+          <p class="step-subtitle">Kiểm tra thông tin sinh viên bên dưới trước khi tiếp tục.</p>
+        </div>
+
+        <div class="info-box">
+          <div class="info-row">
+            <p class="info-label">Họ và tên</p>
+            <p class="info-value" id="fullName"></p>
+          </div>
+          <div class="info-row">
+            <p class="info-label">Chi hội / Lớp</p>
+            <p class="info-value" id="className"></p>
+          </div>
+        </div>
+
+        <button type="button" onclick="confirmStudent()">Đúng, tiếp tục</button>
+        <button type="button" class="btn-ghost" onclick="goBackToMSSV()">Không phải tôi</button>
+      </div>
+
+      <!-- ── BƯỚC 3A: Tạo mật khẩu lần đầu ── -->
+      <div id="createPasswordForm" class="hidden">
+        <div class="step-header">
+          <span class="step-eyebrow">Bước 3 / 3 • Kích hoạt</span>
+          <h2>Tạo mật khẩu</h2>
+          <p class="step-subtitle">Thiết lập mật khẩu mới cho lần đăng nhập đầu tiên của bạn.</p>
+        </div>
+
+        <label for="newPassword">Mật khẩu mới</label>
+        <div class="password-field">
+          <input
+            type="password"
+            id="newPassword"
+            placeholder="Ít nhất 6 ký tự"
+            autocomplete="new-password"
+          />
+
+          <button
+            type="button"
+            class="password-toggle"
+            onclick="togglePassword('newPassword', this)"
+            aria-label="Hiện hoặc ẩn mật khẩu"
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+
+        <label for="confirmPassword">Nhập lại mật khẩu</label>
+        <div class="password-field">
+          <input
+            type="password"
+            id="confirmPassword"
+            placeholder="Nhập lại mật khẩu"
+            autocomplete="new-password"
+          />
+
+          <button
+            type="button"
+            class="password-toggle"
+            onclick="togglePassword('confirmPassword', this)"
+            aria-label="Hiện hoặc ẩn mật khẩu"
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" onclick="createPassword()">Tạo mật khẩu &amp; Đăng nhập</button>
+
+        <p id="message2"></p>
+      </div>
+
+      <!-- ── BƯỚC 3B: Đăng nhập ── -->
+      <div id="loginForm" class="hidden">
+        <div class="step-header">
+          <span class="step-eyebrow">Bước 3 / 3 • Bảo mật</span>
+          <h2>Nhập mật khẩu</h2>
+          <p class="step-subtitle">Nhập mật khẩu tài khoản SV5T để truy cập bảng điều khiển.</p>
+        </div>
+
+        <label for="loginPassword">Mật khẩu</label>
+        <div class="password-field">
+          <input
+            type="password"
+            id="loginPassword"
+            placeholder="Mật khẩu của bạn"
+            autocomplete="current-password"
+          />
+
+          <button
+            type="button"
+            class="password-toggle"
+            onclick="togglePassword('loginPassword', this)"
+            aria-label="Hiện hoặc ẩn mật khẩu"
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" onclick="loginStudent()">Đăng nhập</button>
+
+        <p id="message3"></p>
+
+        <div class="aux-links">
+          <p>
+            <button type="button" class="btn-link" onclick="showResetForm()">Quên mật khẩu?</button>
+          </p>
+          <p>
+            <button type="button" class="btn-link" onclick="goBackToMSSV()">Đổi MSSV khác</button>
+          </p>
+        </div>
+      </div>
+
+      <!-- ── RESET MẬT KHẨU ── -->
+      <div id="resetPasswordForm" class="hidden">
+        <div class="step-header">
+          <span class="step-eyebrow">Khôi phục tài khoản</span>
+          <h2>Đặt lại mật khẩu</h2>
+        </div>
+
         <p class="hint">
-          Đã gửi yêu cầu thành công. Hãy lưu lại mã theo dõi bên dưới để tra cứu kết quả sau này:
+          Vui lòng liên hệ admin chi Hội để được cấp mã reset. Mã reset chỉ có hiệu lực trong 10 phút.
+          <br />
+          <span class="reset-account-badge">
+            MSSV <strong id="resetStudentIdText"></strong>
+          </span>
         </p>
-        <p class="reset-account-badge" style="font-size:1.1rem;letter-spacing:1px;">
-          <strong id="requestMssvTrackingCode"></strong>
-        </p>
+
+        <div class="reset-password-card">
+          <label for="resetCode">Mã reset do admin cấp</label>
+          <input
+            type="text"
+            id="resetCode"
+            placeholder="••••••"
+            inputmode="numeric"
+            maxlength="6"
+            autocomplete="one-time-code"
+          />
+
+          <label for="resetNewPassword">Mật khẩu mới</label>
+          <div class="password-field">
+            <input
+              type="password"
+              id="resetNewPassword"
+              placeholder="Ít nhất 6 ký tự"
+              autocomplete="new-password"
+            />
+
+            <button
+              type="button"
+              class="password-toggle"
+              onclick="togglePassword('resetNewPassword', this)"
+              aria-label="Hiện hoặc ẩn mật khẩu"
+            >
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+
+          <label for="resetConfirmPassword">Nhập lại mật khẩu</label>
+          <div class="password-field">
+            <input
+              type="password"
+              id="resetConfirmPassword"
+              placeholder="Nhập lại mật khẩu"
+              autocomplete="new-password"
+            />
+
+            <button
+              type="button"
+              class="password-toggle"
+              onclick="togglePassword('resetConfirmPassword', this)"
+              aria-label="Hiện hoặc ẩn mật khẩu"
+            >
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+
+          <button type="button" class="reset-submit-btn" onclick="resetPassword()">
+            Đặt lại mật khẩu
+          </button>
+
+          <p id="resetMessage"></p>
+
+          <button type="button" class="btn-ghost reset-back-btn" onclick="cancelReset()">
+            Quay lại đăng nhập
+          </button>
+        </div>
       </div>
 
-      <button class="btn-ghost" onclick="cancelRequestMssvForm()">Quay lại đăng nhập</button>
-    </div>
-
-    <!-- ── TRA CỨU TRẠNG THÁI YÊU CẦU ── -->
-    <div id="checkRequestStatusForm" class="hidden">
-      <h2>Tra cứu trạng thái yêu cầu</h2>
-
-      <p class="hint">
-        Nhập mã theo dõi đã nhận được khi gửi yêu cầu để xem kết quả.
-      </p>
-
-      <label for="statusTrackingCode">Mã theo dõi</label>
-      <input
-        type="text"
-        id="statusTrackingCode"
-        placeholder="VD: AB12CD34"
-        style="text-transform:uppercase;"
-      />
-
-      <button onclick="checkRequestStatus()">Tra cứu</button>
-
-      <p id="checkRequestStatusMessage"></p>
-
-      <button class="btn-ghost" onclick="cancelCheckRequestStatusForm()">Quay lại đăng nhập</button>
-    </div>
-
-    <!-- ── BƯỚC 2: Xác nhận danh tính ── -->
-    <div id="step2" class="hidden">
-      <h2>Xác nhận danh tính</h2>
-
-      <div class="info-box">
-        <p class="info-label">Họ và tên</p>
-        <p class="info-value" id="fullName"></p>
-
-        <p class="info-label">chi Hội</p>
-        <p class="info-value" id="className"></p>
+      <!-- ── FOOTER: Link quản trị ── -->
+      <div class="footer-link">
+        <a href="/admin.html">🔐 Đăng nhập quản trị</a>
       </div>
-
-      <button onclick="confirmStudent()">Đúng, tiếp tục</button>
-      <button class="btn-ghost" onclick="goBackToMSSV()">Không phải tôi</button>
     </div>
+  </main>
 
-    <!-- ── BƯỚC 3A: Tạo mật khẩu lần đầu ── -->
-    <div id="createPasswordForm" class="hidden">
-      <h2>Tạo mật khẩu</h2>
-
-      <label for="newPassword">Mật khẩu mới</label>
-      <div class="password-field">
-        <input
-          type="password"
-          id="newPassword"
-          placeholder="Ít nhất 6 ký tự"
-          autocomplete="new-password"
-        />
-
-        <button
-          type="button"
-          class="password-toggle"
-          onclick="togglePassword('newPassword', this)"
-          aria-label="Hiện hoặc ẩn mật khẩu"
-        >
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
-            <circle cx="12" cy="12" r="3"></circle>
-          </svg>
-        </button>
-      </div>
-
-      <label for="confirmPassword">Nhập lại mật khẩu</label>
-      <div class="password-field">
-        <input
-          type="password"
-          id="confirmPassword"
-          placeholder="Nhập lại mật khẩu"
-          autocomplete="new-password"
-        />
-
-        <button
-          type="button"
-          class="password-toggle"
-          onclick="togglePassword('confirmPassword', this)"
-          aria-label="Hiện hoặc ẩn mật khẩu"
-        >
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
-            <circle cx="12" cy="12" r="3"></circle>
-          </svg>
-        </button>
-      </div>
-
-      <button onclick="createPassword()">Tạo mật khẩu</button>
-
-      <p id="message2"></p>
-    </div>
-
-    <!-- ── BƯỚC 3B: Đăng nhập ── -->
-    <div id="loginForm" class="hidden">
-      <h2>Nhập mật khẩu</h2>
-
-      <label for="loginPassword">Mật khẩu</label>
-      <div class="password-field">
-        <input
-          type="password"
-          id="loginPassword"
-          placeholder="Mật khẩu của bạn"
-          autocomplete="current-password"
-        />
-
-        <button
-          type="button"
-          class="password-toggle"
-          onclick="togglePassword('loginPassword', this)"
-          aria-label="Hiện hoặc ẩn mật khẩu"
-        >
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
-            <circle cx="12" cy="12" r="3"></circle>
-          </svg>
-        </button>
-      </div>
-
-      <button onclick="loginStudent()">Đăng nhập</button>
-
-      <p id="message3"></p>
-
-      <button class="btn-link" onclick="showResetForm()">Quên mật khẩu?</button>
-    </div>
-
-   <!-- ── RESET MẬT KHẨU ── -->
-<div id="resetPasswordForm" class="hidden">
-  <h2>Đặt lại mật khẩu</h2>
-
-  <p class="hint">
-    Vui lòng liên hệ admin chi Hội để được cấp mã reset.<br> Mã reset chỉ có hiệu lực trong 10 phút.
-    <br>
-    <span class="reset-account-badge">
-      MSSV <strong id="resetStudentIdText"></strong>
-    </span>
-  </p>
-
-  <div class="reset-password-card">
-    <label for="resetCode">Mã reset do admin cấp</label>
-    <input
-      type="text"
-      id="resetCode"
-      placeholder="Nhập mã 6 số"
-      inputmode="numeric"
-      maxlength="6"
-      autocomplete="one-time-code"
-    />
-
-    <label for="resetNewPassword">Mật khẩu mới</label>
-    <div class="password-field">
-      <input
-        type="password"
-        id="resetNewPassword"
-        placeholder="Ít nhất 6 ký tự"
-        autocomplete="new-password"
-      />
-
-      <button
-        type="button"
-        class="password-toggle"
-        onclick="togglePassword('resetNewPassword', this)"
-        aria-label="Hiện hoặc ẩn mật khẩu"
-      >
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
-          <circle cx="12" cy="12" r="3"></circle>
-        </svg>
-      </button>
-    </div>
-
-    <label for="resetConfirmPassword">Nhập lại mật khẩu</label>
-    <div class="password-field">
-      <input
-        type="password"
-        id="resetConfirmPassword"
-        placeholder="Nhập lại mật khẩu"
-        autocomplete="new-password"
-      />
-
-      <button
-        type="button"
-        class="password-toggle"
-        onclick="togglePassword('resetConfirmPassword', this)"
-        aria-label="Hiện hoặc ẩn mật khẩu"
-      >
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
-          <circle cx="12" cy="12" r="3"></circle>
-        </svg>
-      </button>
-    </div>
-
-    <button class="reset-submit-btn" onclick="resetPassword()">
-      Đặt lại mật khẩu
-    </button>
-
-    <p id="resetMessage"></p>
-
-    <button class="btn-ghost reset-back-btn" onclick="cancelReset()">
-      Quay lại đăng nhập
-    </button>
-  </div>
-</div>
-
-    <!-- ── FOOTER: Link quản trị ── -->
-    <div class="footer-link">
-      <a href="/admin.html">🔐 Đăng nhập quản trị</a>
-    </div>
-  </div>
-
-<footer class="site-footer auth-footer">
-    <p>
-      © 2026 SV5T Khoa Hóa học. Liên Chi Hội Khoa Hóa học.
-    </p>
-    <p>
-      Phát triển nhằm hỗ trợ quá trình theo dõi và xét thưởng Sinh viên 5 tốt
-    </p>
+  <footer class="site-footer auth-footer">
+    <p>© 2026 SV5T Khoa Hóa học — Liên Chi Hội Sinh viên Khoa Hóa học, Trường ĐH Khoa học Tự nhiên ĐHQG-HCM.</p>
+    <p>Phát triển nhằm hỗ trợ quá trình theo dõi và xét thưởng Sinh viên 5 tốt.</p>
   </footer>
 
   <script src="./js/maintenance-check.js"></script>
