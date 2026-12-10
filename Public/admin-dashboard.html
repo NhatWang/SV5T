@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bảng điều khiển Admin - Sinh viên 5 tốt khoa Hóa học</title>
+  <title>Bảng điều khiển Admin - Sinh viên 5 tốt khoa Hóa học | HCMUS</title>
+  <link rel="icon" type="image/png" href="./images/Logo 2.png" />
   <link rel="stylesheet" href="./css/admin-dashboard-style.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>
@@ -14,82 +15,107 @@
 
     <aside class="sidebar" id="mainSidebar">
       <div class="sidebar-header">
-        <h2>Admin SV5T</h2>
+        <div class="sidebar-brand">
+          <img src="./images/Logo 2.png" alt="Logo SV5T" class="sidebar-brand-logo" />
+          <div class="sidebar-brand-text">
+            <h2>Admin SV5T</h2>
+            <span>KHOA HÓA HỌC</span>
+          </div>
+        </div>
         <button class="sidebar-close-btn" onclick="closeSidebar()" aria-label="Đóng menu">✕</button>
       </div>
 
       <p id="adminInfo"></p>
 
-      <button id="overviewTabBtn" class="tab-btn active" onclick="showAdminTab('overview', this)">
-        Tổng quan
-      </button>
-
-      <button id="studentsTabBtn" class="tab-btn" onclick="showAdminTab('students', this)">
-        Sinh viên trong chi Hội
-      </button>
-
-      <button id="resetPasswordTabBtn" class="tab-btn" onclick="showAdminTab('resetPassword', this)">
-        Reset mật khẩu cho sinh viên trong chi Hội
-      </button>
-
-      <button id="collectiveTabBtn" class="tab-btn" onclick="showAdminTab('collective', this)">
-        Tiến độ tập thể
-      </button>
-
-      <div class="sidebar-dropdown">
-        <button class="tab-btn sidebar-dropdown-toggle" onclick="toggleUploadMenu()">
-          <span>Upload dữ liệu</span>
-          <span id="uploadMenuArrow">▾</span>
+      <nav class="sidebar-nav">
+        <span class="sidebar-menu-heading">Bảng điều khiển</span>
+        <button id="overviewTabBtn" class="tab-btn active" onclick="showAdminTab('overview', this)">
+          <span class="tab-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg></span>
+          <span>Tổng quan</span>
         </button>
 
-        <div id="uploadDataMenu" class="sidebar-submenu">
-          <button onclick="showAdminTab('uploadStudents', this)">
-            Upload sinh viên
+        <span class="sidebar-menu-heading">Sinh viên &amp; Chi hội</span>
+        <button id="studentsTabBtn" class="tab-btn" onclick="showAdminTab('students', this)">
+          <span class="tab-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>
+          <span>Danh sách sinh viên</span>
+        </button>
+
+        <button id="collectiveTabBtn" class="tab-btn" onclick="showAdminTab('collective', this)">
+          <span class="tab-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></span>
+          <span>Tiến độ tập thể</span>
+        </button>
+
+        <button id="collectiveEvaluationTabBtn" class="tab-btn" onclick="showAdminTab('collectiveEvaluation', this)">
+          <span class="tab-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>
+          <span>Đánh giá Chi Hội</span>
+        </button>
+
+        <button id="resetPasswordTabBtn" class="tab-btn" onclick="showAdminTab('resetPassword', this)">
+          <span class="tab-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>
+          <span>Reset mật khẩu SV</span>
+        </button>
+
+        <button id="mssvRequestsTabBtn" class="tab-btn" onclick="showAdminTab('mssvRequests', this)">
+          <span class="tab-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
+          <span>Tra cứu MSSV</span>
+          <span id="mssvRequestsPendingBadge" class="sidebar-badge hidden"></span>
+        </button>
+
+        <span class="sidebar-menu-heading">Thẩm định minh chứng</span>
+        <button id="evidenceTabBtn" class="tab-btn" onclick="showAdminTab('evidences', this)">
+          <span class="tab-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></span>
+          <span>Duyệt minh chứng</span>
+          <span id="evidencePendingBadge" class="sidebar-badge hidden"></span>
+        </button>
+
+        <button id="centralEvidencesTabBtn" class="tab-btn" onclick="showAdminTab('centralEvidenceTab', this)">
+          <span class="tab-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg></span>
+          <span>Duyệt cấp Trung ương</span>
+          <span id="centralEvidencePendingBadge" class="sidebar-badge hidden"></span>
+        </button>
+
+        <span class="sidebar-menu-heading">Dữ liệu &amp; Hoạt động</span>
+        <div class="sidebar-dropdown">
+          <button class="tab-btn sidebar-dropdown-toggle" onclick="toggleUploadMenu()">
+            <span class="tab-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg></span>
+            <span>Upload dữ liệu</span>
+            <span id="uploadMenuArrow">▾</span>
           </button>
 
-          <button onclick="showAdminTab('uploadClassSupport', this)">
-            Upload admin chi Hội
-          </button>
+          <div id="uploadDataMenu" class="sidebar-submenu">
+            <button onclick="showAdminTab('uploadStudents', this)">
+              Upload sinh viên
+            </button>
 
-          <button onclick="showAdminTab('uploadActivities', this)">
-            Upload hoạt động
-          </button>
+            <button onclick="showAdminTab('uploadClassSupport', this)">
+              Upload admin chi Hội
+            </button>
+
+            <button onclick="showAdminTab('uploadActivities', this)">
+              Upload hoạt động
+            </button>
+          </div>
         </div>
-      </div>
 
-      <button id="uploadedActivitiesTabBtn" class="tab-btn" onclick="showAdminTab('uploadedActivities', this)">
-        Hoạt động đã upload
-      </button>
+        <button id="uploadedActivitiesTabBtn" class="tab-btn" onclick="showAdminTab('uploadedActivities', this)">
+          <span class="tab-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span>
+          <span>Hoạt động đã upload</span>
+        </button>
 
-      <button id="evidenceTabBtn" class="tab-btn" onclick="showAdminTab('evidences', this)">
-        Duyệt minh chứng
-        <span id="evidencePendingBadge" class="sidebar-badge hidden"></span>
-      </button>
+        <button id="checkinTabBtn" class="tab-btn" onclick="showAdminTab('checkin', this)">
+          <span class="tab-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3z"></path><path d="M19 14h2v2"></path><path d="M14 19h2v2"></path><path d="M19 19h2v2"></path></svg></span>
+          <span>Check-in hoạt động</span>
+        </button>
 
-      <button id="centralEvidencesTabBtn" class="tab-btn" onclick="showAdminTab('centralEvidenceTab', this)">
-        Duyệt minh chứng Trung ương
-        <span id="centralEvidencePendingBadge" class="sidebar-badge hidden"></span>
-      </button>
-
-      <button id="collectiveEvaluationTabBtn" class="tab-btn" onclick="showAdminTab('collectiveEvaluation', this)">
-        Đánh giá Chi Hội
-      </button>
-
-      <button id="checkinTabBtn" class="tab-btn" onclick="showAdminTab('checkin', this)">
-        Check-in hoạt động
-      </button>
-
-      <button id="mssvRequestsTabBtn" class="tab-btn" onclick="showAdminTab('mssvRequests', this)">
-        Yêu cầu tra cứu MSSV
-        <span id="mssvRequestsPendingBadge" class="sidebar-badge hidden"></span>
-      </button>
-
-      <button id="technicalTabBtn" class="tab-btn hidden" onclick="showAdminTab('technical', this)">
-        Kỹ thuật
-      </button>
+        <button id="technicalTabBtn" class="tab-btn hidden" onclick="showAdminTab('technical', this)">
+          <span class="tab-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>
+          <span>Kỹ thuật</span>
+        </button>
+      </nav>
 
       <button class="logout-btn" onclick="logoutAdmin()">
-        Đăng xuất
+        <span class="tab-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg></span>
+        <span>Đăng xuất</span>
       </button>
     </aside>
 
