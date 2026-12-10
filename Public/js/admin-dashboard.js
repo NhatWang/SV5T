@@ -33,7 +33,7 @@ async function checkAdminSession() {
     adminRole = data.admin.role;
     adminClassName = data.admin.className || "";
     if (typeof initPushNotifications === "function") {
-      await initPushNotifications("admin");
+      await initPushNotifications("admin", { exempt: adminRole === "super_admin" });
     }
 
     initAdminDashboard();

@@ -205,7 +205,9 @@ window.fetch = async function (...args) {
   return new Promise(() => {});
 };
 
-async function initPushNotifications(targetType) {
+async function initPushNotifications(targetType, options) {
+  // Super admin được server miễn yêu cầu push → không hiện màn hình chặn, chỉ đăng ký nếu đã cho phép
+  const exempt = Boolean(options && options.exempt);
   __pushTargetType = targetType === "admin" ? "admin" : "student";
 
   try {
@@ -214,7 +216,7 @@ async function initPushNotifications(targetType) {
     const required = reqData.success ? reqData.required : true;
 
     if (!isPushSupported()) {
-      if (required) showPushGate();
+      if (required && !exempt) showPushGate();
       return;
     }
 
@@ -223,7 +225,7 @@ async function initPushNotifications(targetType) {
       return;
     }
 
-    if (required) showPushGate();
+    if (required && !exempt) showPushGate();
   } catch (error) {
     console.error("Init push notification error:", error);
   }
