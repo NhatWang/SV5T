@@ -22,8 +22,9 @@ async function checkStudentSession() {
     currentStudent = data.student;
     studentId = data.student.studentId;
     if (typeof initPushNotifications === "function") {
-  initPushNotifications("student");
-}
+      // Phải đăng ký push (cấp cookie thiết bị) xong trước khi gọi API dữ liệu
+      await initPushNotifications("student");
+    }
 
     await loadDashboard();
   } catch (error) {
@@ -98,6 +99,8 @@ async function loadDashboard() {
     const data = await res.json();
 
     if (!data.success) {
+      // Thiết bị chưa bật thông báo: để màn hình chặn của push-notifications.js xử lý
+      if (data.code === "PUSH_REQUIRED") return;
       alert(data.message || "Không thể tải dashboard");
       window.location.href = "/student.html";
       return;
