@@ -14,7 +14,6 @@ function urlBase64ToUint8Array(base64String) {
 
 const __nativeFetch = window.fetch.bind(window);
 let __pushTargetType = location.pathname.includes("admin") ? "admin" : "student";
-let __pushAutoTried = false;
 
 function isPushSupported() {
   return (
@@ -152,42 +151,58 @@ function showPushGate() {
   }
 }
 
+// Đăng ký push dùng chung cho cả trang: nhiều request có thể cùng bị 403 lúc mới tải,
+// chỉ đăng ký 1 lần rồi tất cả cùng thử lại.
+let __pushEnsurePromise = null;
+function ensurePushOnce() {
+  if (!__pushEnsurePromise) {
+    __pushEnsurePromise = ensurePushSubscribed(__pushTargetType)
+      .catch((e) => {
+        console.error("Auto re-subscribe error:", e);
+        return false;
+      })
+      .then((ok) => {
+        if (!ok) __pushEnsurePromise = null; // cho phép thử lại lần sau
+        return ok;
+      });
+  }
+  return __pushEnsurePromise;
+}
+
+async function isPushRequiredResponse(res) {
+  if (res.status !== 403) return false;
+  try {
+    const body = await res.clone().json();
+    return Boolean(body && body.code === "PUSH_REQUIRED");
+  } catch {
+    return false;
+  }
+}
+
 // Mọi API bị server trả PUSH_REQUIRED → chặn bằng màn hình yêu cầu bật thông báo
 window.fetch = async function (...args) {
   const res = await __nativeFetch(...args);
-  if (res.status === 403) {
-    try {
-      const body = await res.clone().json();
-      if (body && body.code === "PUSH_REQUIRED") {
-        // Đã cho phép thông báo nhưng chưa có cookie thiết bị → tự đăng ký lại 1 lần
-        const lastTry = Number(sessionStorage.getItem("pushAutoTryAt") || 0);
-        if (
-          !__pushAutoTried &&
-          Date.now() - lastTry > 60_000 && // tránh vòng lặp tải lại vô hạn
-          isPushSupported() &&
-          Notification.permission === "granted"
-        ) {
-          __pushAutoTried = true;
-          sessionStorage.setItem("pushAutoTryAt", String(Date.now()));
-          try {
-            if (await ensurePushSubscribed(__pushTargetType)) {
-              location.reload();
-              return new Promise(() => {});
-            }
-          } catch (e) {
-            console.error("Auto re-subscribe error:", e);
-          }
+  if (!(await isPushRequiredResponse(res))) return res;
+
+  // Đã cho phép thông báo nhưng chưa có cookie thiết bị (vd. vừa đổi tài khoản, hoặc request
+  // chạy trước khi đăng ký xong) → đăng ký rồi thử lại request, chỉ chặn nếu vẫn thất bại.
+  if (isPushSupported() && Notification.permission === "granted") {
+    if (await ensurePushOnce()) {
+      try {
+        const retry = await __nativeFetch(...args);
+        if (!(await isPushRequiredResponse(retry))) {
+          hidePushGate();
+          return retry;
         }
-        showPushGate();
-        // Treo request này: không trả về cho code gọi, để trang không alert/chuyển về đăng nhập
-        // (màn hình chặn đã hiện; bật thông báo xong sẽ tự tải lại trang).
-        return new Promise(() => {});
+      } catch (e) {
+        console.error("Retry after push subscribe error:", e);
       }
-    } catch {
-      // không phải JSON
     }
   }
-  return res;
+
+  showPushGate();
+  // Treo request: không trả về cho code gọi, để trang không alert/chuyển về đăng nhập.
+  return new Promise(() => {});
 };
 
 async function initPushNotifications(targetType) {
