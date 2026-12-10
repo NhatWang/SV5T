@@ -183,36 +183,37 @@
 
         <div id="broadcastPushSection" class="criterion-card hidden">
           <h3>Gửi thông báo Web Push</h3>
-          <p style="margin-bottom:12px;color:var(--text-secondary);font-size:0.93rem;">
+          <p class="tool-desc">
             Soạn nội dung và gửi thông báo tới thiết bị đã đăng ký nhận push notification.
           </p>
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <div>
-              <label for="broadcastTarget" style="font-weight:600;font-size:0.9rem;">Gửi tới</label>
-              <select id="broadcastTarget" style="width:100%;margin-top:4px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:0.93rem;">
-                <option value="students">Tất cả sinh viên</option>
-                <option value="admins">Tất cả admin</option>
-                <option value="all">Tất cả (sinh viên + admin)</option>
-              </select>
+          <div class="push-form-grid">
+            <div class="push-form-row">
+              <div>
+                <label for="broadcastTarget">Gửi tới</label>
+                <select id="broadcastTarget">
+                  <option value="students">Tất cả sinh viên</option>
+                  <option value="admins">Tất cả admin</option>
+                  <option value="all">Tất cả (sinh viên + admin)</option>
+                </select>
+              </div>
+              <div>
+                <label for="broadcastTitle">Tiêu đề</label>
+                <input type="text" id="broadcastTitle" placeholder="VD: Thông báo bảo trì hệ thống" />
+              </div>
             </div>
             <div>
-              <label for="broadcastTitle" style="font-weight:600;font-size:0.9rem;">Tiêu đề</label>
-              <input type="text" id="broadcastTitle" placeholder="VD: Thông báo bảo trì hệ thống"
-                style="width:100%;margin-top:4px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:0.93rem;box-sizing:border-box;" />
+              <label for="broadcastBody">Nội dung</label>
+              <textarea id="broadcastBody" rows="2" placeholder="VD: Hệ thống sẽ bảo trì từ 8AM - 12PM ngày 14/6/2026..."></textarea>
             </div>
-            <div>
-              <label for="broadcastBody" style="font-weight:600;font-size:0.9rem;">Nội dung</label>
-              <textarea id="broadcastBody" rows="3" placeholder="VD: Hệ thống sẽ bảo trì từ 8AM - 12PM ngày 14/6/2026. Vui lòng hoàn tất các thao tác trước thời gian này."
-                style="width:100%;margin-top:4px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:0.93rem;resize:vertical;box-sizing:border-box;font-family:inherit;"></textarea>
+            <div class="push-form-actions">
+              <div class="push-url-wrap">
+                <label for="broadcastUrl">Đường dẫn khi bấm vào <span>(tuỳ chọn)</span></label>
+                <input type="text" id="broadcastUrl" placeholder="/student-dashboard.html" />
+              </div>
+              <button id="broadcastPushBtn" onclick="sendBroadcastPush()">
+                Gửi thông báo
+              </button>
             </div>
-            <div>
-              <label for="broadcastUrl" style="font-weight:600;font-size:0.9rem;">Đường dẫn khi bấm vào thông báo <span style="font-weight:400;color:var(--text-secondary)">(tuỳ chọn)</span></label>
-              <input type="text" id="broadcastUrl" placeholder="/student-dashboard.html"
-                style="width:100%;margin-top:4px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:0.93rem;box-sizing:border-box;" />
-            </div>
-            <button id="broadcastPushBtn" onclick="sendBroadcastPush()" style="align-self:flex-start;">
-              Gửi thông báo
-            </button>
             <p id="broadcastPushResult" class="fix-result-msg"></p>
           </div>
         </div>
@@ -274,6 +275,26 @@
             </div>
           </div>
 
+        </div>
+
+        <div id="pushRequiredSection" class="criterion-card">
+          <div class="maintenance-header">
+            <div>
+              <h3>Bắt buộc bật thông báo (Web Push)</h3>
+              <p id="pushRequiredDesc" style="margin:0;color:var(--text-secondary);font-size:0.9rem;">
+                Khi bật, sinh viên và admin chi Hội phải bật thông báo trên thiết bị mới được dùng hệ thống.
+                Super admin không bị chặn.
+              </p>
+              <p id="pushRequiredDevices" style="margin:6px 0 0;font-size:0.82rem;color:var(--text-secondary);"></p>
+            </div>
+            <label class="toggle-switch" title="Bật/tắt bắt buộc Web Push">
+              <input type="checkbox" id="pushRequiredToggle" onchange="onPushRequiredToggle(this)" />
+              <span class="toggle-track">
+                <span class="toggle-thumb"></span>
+              </span>
+            </label>
+          </div>
+          <p id="pushRequiredResult" class="fix-result-msg"></p>
         </div>
 
         <div id="maintenanceSection" class="criterion-card hidden">

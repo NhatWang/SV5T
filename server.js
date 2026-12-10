@@ -256,11 +256,12 @@ app.get("/api/system/status", async (req, res) => {
 app.use("/api/push", pushRoutes);
 app.use("/api/chatbot", chatbotRoutes);
 app.use("/api/student", maintenanceMiddleware, studentRoutes);
-app.use("/api/student-dashboard", maintenanceMiddleware, studentDashboardRoutes);
-app.use("/api/evidence", maintenanceMiddleware, evidenceRoutes);
+const { requirePushDevice } = require("./Middlewares/pushGate");
+app.use("/api/student-dashboard", maintenanceMiddleware, requirePushDevice, studentDashboardRoutes);
+app.use("/api/evidence", maintenanceMiddleware, requirePushDevice, evidenceRoutes);
 app.use("/api/admin", adminRoutes);
-app.use("/api/admin-dashboard", adminDashboardRoutes);
-app.use("/api/activity", activityRoutes);
+app.use("/api/admin-dashboard", requirePushDevice, adminDashboardRoutes);
+app.use("/api/activity", requirePushDevice, activityRoutes);
 app.use("/api/checkin", volunteerCheckinLimiter, checkinPublicRoutes);
 app.use("/api/integration", integrationRoutes);
 app.use("/api/oauth", oauthRoutes);

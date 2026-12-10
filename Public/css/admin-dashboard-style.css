@@ -278,7 +278,7 @@ body {
 /* Overview Super-Admin Tools 2-column grid */
 .overview-tools-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  grid-template-columns: minmax(280px, 0.85fr) minmax(380px, 1.35fr);
   gap: 16px;
   align-items: start;
 }
@@ -287,8 +287,98 @@ body {
   margin-bottom: 0;
 }
 
+.overview-tools-grid .tool-desc {
+  margin: 0 0 12px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.push-form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.push-form-row {
+  display: grid;
+  grid-template-columns: 0.75fr 1.25fr;
+  gap: 10px;
+}
+
+.push-form-grid label {
+  display: block;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.push-form-grid label span {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.push-form-grid select,
+.push-form-grid input[type="text"],
+.push-form-grid textarea {
+  width: 100%;
+  padding: 8px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--text-primary);
+  background: var(--surface-alt);
+  outline: none;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.push-form-grid select:focus,
+.push-form-grid input[type="text"]:focus,
+.push-form-grid textarea:focus {
+  border-color: var(--blue-mid);
+  background: var(--white);
+}
+
+.push-form-grid textarea {
+  resize: vertical;
+}
+
+.push-form-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.push-url-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+#broadcastPushBtn {
+  white-space: nowrap;
+  height: 36px;
+  padding: 0 16px;
+}
+
 #classSupportListSection {
   grid-column: 1 / -1;
+}
+
+@media (max-width: 960px) {
+  .overview-tools-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .push-form-row,
+  .push-form-actions {
+    grid-template-columns: 1fr;
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 
 /* ── Progress Bar ── */

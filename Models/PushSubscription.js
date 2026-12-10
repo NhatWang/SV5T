@@ -30,6 +30,13 @@ const pushSubscriptionSchema = new mongoose.Schema(
       unique: true
     },
 
+    // sha256(endpoint) — dùng cho cookie xác thực thiết bị đã bật push
+    endpointHash: {
+      type: String,
+      default: "",
+      index: true
+    },
+
     keys: {
       p256dh: {
         type: String,

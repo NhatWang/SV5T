@@ -1,4 +1,5 @@
 const express = require("express");
+const { adminOwns } = require("../Utils/classScope");
 const Activity = require("../Models/Activity");
 const Student = require("../Models/Student");
 
@@ -75,7 +76,7 @@ router.post("/create", requireAdminAuth, async (req, res) => {
       );
 
       const foreignClassStudentIds = participantStudentIds.filter(
-        (studentId) => actualClassNameByStudentId.get(studentId) !== req.admin.className
+        (studentId) => !adminOwns(req.admin, actualClassNameByStudentId.get(studentId))
       );
 
       if (foreignClassStudentIds.length > 0) {

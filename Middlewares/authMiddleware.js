@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const { adminOwns } = require("../Utils/classScope");
 
 function verifyToken(token) {
   return jwt.verify(token, process.env.JWT_SECRET);
@@ -93,7 +94,7 @@ function requireClassPermission(req, res, next) {
     return next();
   }
 
-  if (req.admin.role === "admin" && req.admin.className === className) {
+  if (req.admin.role === "admin" && adminOwns(req.admin, className)) {
     return next();
   }
 

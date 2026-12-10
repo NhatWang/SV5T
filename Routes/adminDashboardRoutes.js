@@ -1,4 +1,5 @@
 const express = require("express");
+const { scopeOf, adminOwns } = require("../Utils/classScope");
 const multer = require("multer");
 const xlsx = require("xlsx");
 const fs = require("fs");
@@ -951,14 +952,14 @@ router.get(
   async (req, res) => {
     try {
       const { className } = req.params;
-      if (req.admin.role === "admin" && req.admin.className !== className) {
+      if (req.admin.role === "admin" && !adminOwns(req.admin, className)) {
   return res.status(403).json({
     success: false,
     message: "Bạn chỉ được xem danh sách sinh viên của chi Hội mình."
   });
 }
 
-      const students = await Student.find({ className }).select("-password").sort({ studentId: 1 });
+      const students = await Student.find({ className: { $in: scopeOf(className) } }).select("-password").sort({ studentId: 1 });
 
       const result = students.map((student) => {
         return {
@@ -1036,7 +1037,7 @@ router.get(
     try {
       const { className } = req.params;
 
-      const students = await Student.find({ className }).select("-password");
+      const students = await Student.find({ className: { $in: scopeOf(className) } }).select("-password");
 
       const totalStudents = students.length;
 
@@ -1264,7 +1265,7 @@ router.get(
 
       if (
         req.admin.role === "admin" &&
-        student.className !== req.admin.className
+        !adminOwns(req.admin, student.className)
       ) {
         return res.status(403).json({
           success: false,
@@ -1621,7 +1622,7 @@ router.post(
     try {
       const { className } = req.params;
 
-      if (req.admin.role === "admin" && className !== req.admin.className) {
+      if (req.admin.role === "admin" && !adminOwns(req.admin, className)) {
         return res.status(403).json({
           success: false,
           message: "Bạn chỉ được cập nhật đánh giá Chi Hội của chi Hội mình"
@@ -1734,7 +1735,7 @@ router.post(
 
         seenStudentIds.add(studentId);
 
-        if (req.admin.role === "admin" && className !== req.admin.className) {
+        if (req.admin.role === "admin" && !adminOwns(req.admin, className)) {
           errors.push({
             row,
             reason: `BCH chi Hội ${req.admin.className} không được upload sinh viên chi Hội ${className}`
@@ -1942,7 +1943,7 @@ router.post(
             continue;
           }
 
-          if (actualClassName !== req.admin.className) {
+          if (!adminOwns(req.admin, actualClassName)) {
             errors.push({
               row,
               reason: `BCH chi Hội ${req.admin.className} không được upload hoạt động cho sinh viên MSSV ${studentId} (thực tế thuộc chi Hội ${actualClassName})`
@@ -2173,7 +2174,7 @@ router.get("/evidences/pending-count", requireAdminAuth, async (req, res) => {
     let schoolPending = 0;
 
     if (req.admin.role === "admin") {
-      const classStudents = await Student.find({ className: req.admin.className }).select("studentId").lean();
+      const classStudents = await Student.find({ className: { $in: scopeOf(req.admin.className) } }).select("studentId").lean();
       const ids = classStudents.map((s) => s.studentId);
       schoolPending = await Evidence.countDocuments({
         studentId: { $in: ids },
@@ -2252,7 +2253,7 @@ router.get("/evidences/all", requireAdminAuth, async (req, res) => {
         if (!evidence.student) return false;
 
         if (req.admin.role === "admin") {
-          return evidence.student.className === req.admin.className;
+          return adminOwns(req.admin, evidence.student.className);
         }
 
         if (className) {
@@ -2332,7 +2333,7 @@ router.patch(
 
       if (
         req.admin.role === "admin" &&
-        evidenceStudent.className !== req.admin.className
+        !adminOwns(req.admin, evidenceStudent.className)
       ) {
         return res.status(403).json({
           success: false,
@@ -2516,7 +2517,7 @@ router.get("/activities/uploaded", requireAdminAuth, async (req, res) => {
       filteredActivities = activities
         .map((activity) => {
           const participants = (activity.participants || []).filter(
-            (participant) => participant.className === req.admin.className
+            (participant) => adminOwns(req.admin, participant.className)
           );
 
           return {
@@ -2555,7 +2556,7 @@ router.get("/activities/export", requireAdminAuth, async (req, res) => {
       query._id = activityId;
     }
     if (req.admin.role === "admin") {
-      query["participants.className"] = req.admin.className;
+      query["participants.className"] = { $in: scopeOf(req.admin.className) };
     }
 
     const activities = await Activity.find(query).sort({ createdAt: -1 }).lean();
@@ -2563,7 +2564,7 @@ router.get("/activities/export", requireAdminAuth, async (req, res) => {
     const rows = [];
     for (const act of activities) {
       const participants = req.admin.role === "admin"
-        ? (act.participants || []).filter(p => p.className === req.admin.className)
+        ? (act.participants || []).filter(p => adminOwns(req.admin, p.className))
         : (act.participants || []);
 
       for (const p of participants) {
@@ -2624,7 +2625,7 @@ router.patch("/activities/:activityId", requireAdminAuth, async (req, res) => {
 
     if (req.admin.role === "admin") {
       const hasClassParticipant = (activity.participants || []).some(
-        (p) => p.className === req.admin.className
+        (p) => adminOwns(req.admin, p.className)
       );
       if (!hasClassParticipant) {
         return res.status(403).json({ success: false, message: "Bạn không có quyền sửa hoạt động này." });
@@ -2720,7 +2721,7 @@ router.delete("/activities/:activityId", requireAdminAuth, async (req, res) => {
 
     if (req.admin.role === "admin") {
       const hasClassParticipant = (activity.participants || []).some(
-        (participant) => participant.className === req.admin.className
+        (participant) => adminOwns(req.admin, participant.className)
       );
 
       if (!hasClassParticipant) {
@@ -2860,7 +2861,7 @@ router.post(
 
       if (
         req.admin.role === "admin" &&
-        student.className !== req.admin.className
+        !adminOwns(req.admin, student.className)
       ) {
         return res.status(403).json({
           success: false,
@@ -2908,7 +2909,7 @@ router.get("/class-support/:className", requireAdminAuth, async (req, res) => {
 
     if (
       req.admin.role === "admin" &&
-      className !== req.admin.className
+      !adminOwns(req.admin, className)
     ) {
       return res.status(403).json({
         success: false,
@@ -2944,7 +2945,7 @@ router.put("/class-support/:className", requireAdminAuth, async (req, res) => {
 
     if (
       req.admin.role === "admin" &&
-      className !== req.admin.className
+      !adminOwns(req.admin, className)
     ) {
       return res.status(403).json({
         success: false,
@@ -3061,7 +3062,7 @@ router.post(
           continue;
         }
 
-        if (req.admin.role === "admin" && className !== req.admin.className) {
+        if (req.admin.role === "admin" && !adminOwns(req.admin, className)) {
           errors.push({
             row,
             reason: `BCH chi Hội ${req.admin.className} không được upload thông tin chi Hội ${className}`
@@ -3194,7 +3195,7 @@ router.get(
 
       if (
         req.admin.role === "admin" &&
-        student.className !== req.admin.className
+        !adminOwns(req.admin, student.className)
       ) {
         return res.status(403).json({
           success: false,
@@ -3257,7 +3258,7 @@ router.put(
 
       if (
         req.admin.role === "admin" &&
-        student.className !== req.admin.className
+        !adminOwns(req.admin, student.className)
       ) {
         return res.status(403).json({
           success: false,
@@ -3538,7 +3539,7 @@ router.delete(
         });
       }
 
-      if (req.admin.role === "admin" && req.admin.className !== student.className) {
+      if (req.admin.role === "admin" && !adminOwns(req.admin, student.className)) {
         return res.status(403).json({
           success: false,
           message: "Bạn chỉ được xóa sinh viên thuộc chi Hội mình quản lý"
@@ -3606,14 +3607,14 @@ router.get(
     try {
       const { className } = req.params;
 
-      if (req.admin.role === "admin" && req.admin.className !== className) {
+      if (req.admin.role === "admin" && !adminOwns(req.admin, className)) {
         return res.status(403).json({
           success: false,
           message: "Bạn chỉ được xem thống kê chi Hội mình."
         });
       }
 
-      const students = await Student.find({ className }).select(
+      const students = await Student.find({ className: { $in: scopeOf(className) } }).select(
         "sv5tStatus sv5tProgress isActivated totalCompletedCriteria"
       );
 
@@ -3809,7 +3810,7 @@ router.get(
       const filter = { status };
 
       if (req.admin.role === "admin") {
-        filter.className = req.admin.className;
+        filter.className = { $in: scopeOf(req.admin.className) };
       }
 
       const requests = await StudentIdRequest.find(filter)
@@ -3848,7 +3849,7 @@ router.patch(
         return res.status(404).json({ success: false, message: "Không tìm thấy yêu cầu." });
       }
 
-      if (req.admin.role === "admin" && request.className !== req.admin.className) {
+      if (req.admin.role === "admin" && !adminOwns(req.admin, request.className)) {
         return res.status(403).json({ success: false, message: "Bạn chỉ được xử lý yêu cầu của chi Hội mình." });
       }
 
@@ -3906,7 +3907,7 @@ router.patch(
         return res.status(404).json({ success: false, message: "Không tìm thấy yêu cầu." });
       }
 
-      if (req.admin.role === "admin" && request.className !== req.admin.className) {
+      if (req.admin.role === "admin" && !adminOwns(req.admin, request.className)) {
         return res.status(403).json({ success: false, message: "Bạn chỉ được xử lý yêu cầu của chi Hội mình." });
       }
 
@@ -3923,6 +3924,41 @@ router.patch(
     }
   }
 );
+
+// ===============================
+// BẮT BUỘC BẬT WEB PUSH (tab Kỹ thuật)
+// ===============================
+router.get("/push-required", requireAdminAuth, requireSuperAdmin, async (req, res) => {
+  try {
+    const { isPushRequired } = require("../Middlewares/pushGate");
+    const PushSubscription = require("../Models/PushSubscription");
+    const [required, devices] = await Promise.all([
+      isPushRequired(),
+      PushSubscription.countDocuments()
+    ]);
+    res.json({ success: true, required, devices });
+  } catch (error) {
+    console.error("Get push-required error:", error);
+    res.status(500).json({ success: false, message: "Lỗi server." });
+  }
+});
+
+router.patch("/push-required", requireAdminAuth, requireSuperAdmin, async (req, res) => {
+  try {
+    const { invalidatePushRequiredCache, PUSH_REQUIRED_SETTING_KEY } = require("../Middlewares/pushGate");
+    const required = req.body.required === true;
+    await SystemSettings.findOneAndUpdate(
+      { key: PUSH_REQUIRED_SETTING_KEY },
+      { key: PUSH_REQUIRED_SETTING_KEY, value: required },
+      { upsert: true }
+    );
+    invalidatePushRequiredCache();
+    res.json({ success: true, required });
+  } catch (error) {
+    console.error("Patch push-required error:", error);
+    res.status(500).json({ success: false, message: "Lỗi server." });
+  }
+});
 
 // ===============================
 // SYSTEM HEALTH (tab Kỹ thuật)
@@ -4163,7 +4199,7 @@ router.post(
         });
       }
 
-      if (req.admin.role === "admin" && student.className !== req.admin.className) {
+      if (req.admin.role === "admin" && !adminOwns(req.admin, student.className)) {
         return res.status(403).json({
           success: false,
           message: `Sinh viên ${student.fullName} không thuộc chi Hội của bạn`
@@ -4251,7 +4287,7 @@ router.post(
 
       if (req.admin.role === "admin") {
         const hasClassParticipant = (activity.participants || []).some(
-          (p) => p.className === req.admin.className
+          (p) => adminOwns(req.admin, p.className)
         );
         if (!hasClassParticipant && activity.uploadedBy !== req.admin.username) {
           return res.status(403).json({ success: false, message: "Bạn không có quyền sửa hoạt động này" });
@@ -4276,7 +4312,7 @@ router.post(
           continue;
         }
 
-        if (req.admin.role === "admin" && className !== req.admin.className) {
+        if (req.admin.role === "admin" && !adminOwns(req.admin, className)) {
           errors.push({ row, reason: `BCH chi Hội ${req.admin.className} không được thêm sinh viên chi Hội ${className}` });
           continue;
         }

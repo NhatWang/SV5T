@@ -3057,7 +3057,7 @@ async function refreshTechnicalTab() {
   if (document.hidden || systemHealthBusy) return;
   systemHealthBusy = true;
   try {
-    await Promise.all([loadSystemHealth(), loadAiStatus()]);
+    await Promise.all([loadSystemHealth(), loadAiStatus(), loadPushRequired()]);
   } finally {
     systemHealthBusy = false;
   }
@@ -3066,6 +3066,50 @@ async function refreshTechnicalTab() {
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && systemHealthTimer) refreshTechnicalTab();
 });
+
+async function loadPushRequired() {
+  const toggle = document.getElementById("pushRequiredToggle");
+  const devicesEl = document.getElementById("pushRequiredDevices");
+  if (!toggle || document.activeElement === toggle) return;
+  try {
+    const res = await fetch("/api/admin-dashboard/push-required", { credentials: "include" });
+    const data = await res.json();
+    if (!data.success) return;
+    toggle.checked = data.required;
+    if (devicesEl) devicesEl.textContent = `${data.devices} thiết bị đã đăng ký nhận thông báo.`;
+  } catch (e) {
+    console.error("Load push-required error:", e);
+  }
+}
+
+async function onPushRequiredToggle(checkbox) {
+  const resultEl = document.getElementById("pushRequiredResult");
+  const required = checkbox.checked;
+  if (required && !confirm("Bật bắt buộc: mọi sinh viên/admin chi Hội chưa bật thông báo sẽ bị chặn cho tới khi bật. Tiếp tục?")) {
+    checkbox.checked = false;
+    return;
+  }
+  try {
+    const res = await fetch("/api/admin-dashboard/push-required", {
+      method: "PATCH",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ required })
+    });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.message || "Lỗi");
+    if (resultEl) {
+      resultEl.textContent = required ? "Đã bật bắt buộc Web Push." : "Đã tắt bắt buộc Web Push.";
+      resultEl.style.color = "var(--green,#16a34a)";
+    }
+  } catch (e) {
+    checkbox.checked = !required;
+    if (resultEl) {
+      resultEl.textContent = "Không cập nhật được cài đặt.";
+      resultEl.style.color = "var(--red,#dc2626)";
+    }
+  }
+}
 
 function formatUptime(seconds) {
   const d = Math.floor(seconds / 86400);
