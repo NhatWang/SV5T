@@ -172,13 +172,16 @@ window.fetch = async function (...args) {
           try {
             if (await ensurePushSubscribed(__pushTargetType)) {
               location.reload();
-              return res;
+              return new Promise(() => {});
             }
           } catch (e) {
             console.error("Auto re-subscribe error:", e);
           }
         }
         showPushGate();
+        // Treo request này: không trả về cho code gọi, để trang không alert/chuyển về đăng nhập
+        // (màn hình chặn đã hiện; bật thông báo xong sẽ tự tải lại trang).
+        return new Promise(() => {});
       }
     } catch {
       // không phải JSON
