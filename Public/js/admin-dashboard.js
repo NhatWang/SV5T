@@ -311,7 +311,7 @@ function initAdminDashboard() {
     adminInfo.textContent =
       adminRole === "super_admin"
         ? `Super Admin: ${adminUsername}`
-        : `Admin chi Hội: ${adminClassName}`;
+        : `BCH chi Hội: ${adminClassName}`;
   }
 
   const adminClassUploadNote = document.getElementById("adminClassUploadNote");

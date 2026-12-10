@@ -1737,7 +1737,7 @@ router.post(
         if (req.admin.role === "admin" && className !== req.admin.className) {
           errors.push({
             row,
-            reason: `Admin chi Hội ${req.admin.className} không được upload sinh viên chi Hội ${className}`
+            reason: `BCH chi Hội ${req.admin.className} không được upload sinh viên chi Hội ${className}`
           });
           continue;
         }
@@ -1945,7 +1945,7 @@ router.post(
           if (actualClassName !== req.admin.className) {
             errors.push({
               row,
-              reason: `Admin chi Hội ${req.admin.className} không được upload hoạt động cho sinh viên MSSV ${studentId} (thực tế thuộc chi Hội ${actualClassName})`
+              reason: `BCH chi Hội ${req.admin.className} không được upload hoạt động cho sinh viên MSSV ${studentId} (thực tế thuộc chi Hội ${actualClassName})`
             });
             continue;
           }
@@ -1954,7 +1954,7 @@ router.post(
         if (req.admin.role === "admin" && organizerLevel !== "chi_hoi") {
           errors.push({
             row,
-            reason: `Admin chi Hội chỉ được upload hoạt động cấp Chi Hội. Hoạt động "${title}" có cấp "${organizerLevel || organizerLevelRaw}" không hợp lệ.`
+            reason: `BCH chi Hội chỉ được upload hoạt động cấp Chi Hội. Hoạt động "${title}" có cấp "${organizerLevel || organizerLevelRaw}" không hợp lệ.`
           });
           continue;
         }
@@ -2864,7 +2864,7 @@ router.post(
       ) {
         return res.status(403).json({
           success: false,
-          message: `Admin chi Hội ${req.admin.className} không được tạo mã reset cho sinh viên chi Hội ${student.className}`
+          message: `BCH chi Hội ${req.admin.className} không được tạo mã reset cho sinh viên chi Hội ${student.className}`
         });
       }
 
@@ -2912,7 +2912,7 @@ router.get("/class-support/:className", requireAdminAuth, async (req, res) => {
     ) {
       return res.status(403).json({
         success: false,
-        message: "Admin chi Hội chỉ được xem thông tin hỗ trợ của chi Hội mình"
+        message: "BCH chi Hội chỉ được xem thông tin hỗ trợ của chi Hội mình"
       });
     }
 
@@ -2948,7 +2948,7 @@ router.put("/class-support/:className", requireAdminAuth, async (req, res) => {
     ) {
       return res.status(403).json({
         success: false,
-        message: "Admin chi Hội chỉ được cập nhật thông tin hỗ trợ của chi Hội mình"
+        message: "BCH chi Hội chỉ được cập nhật thông tin hỗ trợ của chi Hội mình"
       });
     }
 
@@ -3064,7 +3064,7 @@ router.post(
         if (req.admin.role === "admin" && className !== req.admin.className) {
           errors.push({
             row,
-            reason: `Admin chi Hội ${req.admin.className} không được upload thông tin chi Hội ${className}`
+            reason: `BCH chi Hội ${req.admin.className} không được upload thông tin chi Hội ${className}`
           });
           continue;
         }
@@ -3198,7 +3198,7 @@ router.get(
       ) {
         return res.status(403).json({
           success: false,
-          message: "Admin chi Hội chỉ được xem sinh viên thuộc chi Hội mình"
+          message: "BCH chi Hội chỉ được xem sinh viên thuộc chi Hội mình"
         });
       }
 
@@ -3261,7 +3261,7 @@ router.put(
       ) {
         return res.status(403).json({
           success: false,
-          message: "Admin chi Hội chỉ được cập nhật sinh viên thuộc chi Hội mình"
+          message: "BCH chi Hội chỉ được cập nhật sinh viên thuộc chi Hội mình"
         });
       }
 
@@ -4259,7 +4259,7 @@ router.post(
         }
 
         if (req.admin.role === "admin" && className !== req.admin.className) {
-          errors.push({ row, reason: `Admin chi Hội ${req.admin.className} không được thêm sinh viên chi Hội ${className}` });
+          errors.push({ row, reason: `BCH chi Hội ${req.admin.className} không được thêm sinh viên chi Hội ${className}` });
           continue;
         }
 

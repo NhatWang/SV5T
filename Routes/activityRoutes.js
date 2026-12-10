@@ -81,7 +81,7 @@ router.post("/create", requireAdminAuth, async (req, res) => {
       if (foreignClassStudentIds.length > 0) {
         return res.status(403).json({
           success: false,
-          message: `Admin chi Hội ${req.admin.className} không được tạo hoạt động cho sinh viên ngoài chi Hội: ${foreignClassStudentIds.join(", ")}`
+          message: `BCH chi Hội ${req.admin.className} không được tạo hoạt động cho sinh viên ngoài chi Hội: ${foreignClassStudentIds.join(", ")}`
         });
       }
     }

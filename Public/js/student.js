@@ -229,7 +229,7 @@ function openMssvCodeModal(data) {
       minute: "2-digit"
     });
     deadlineEl.textContent =
-      `Admin chi Hội sẽ xử lý trong tối đa ${data.slaMinutes} phút (trước ${deadlineTime}).`;
+      `BCH chi Hội sẽ xử lý trong tối đa ${data.slaMinutes} phút (trước ${deadlineTime}).`;
   }
 
   // Chuẩn bị sẵn màn hình đăng nhập phía sau — modal chỉ đóng khi sinh viên tự bấm nút,

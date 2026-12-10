@@ -78,7 +78,7 @@ function requireSuperAdmin(req, res, next) {
   next();
 }
 
-// Admin chi Hội chỉ được xem chi Hội của mình, super_admin được xem tất cả
+// BCH chi Hội chỉ được xem chi Hội của mình, super_admin được xem tất cả
 function requireClassPermission(req, res, next) {
   const { className } = req.params;
 

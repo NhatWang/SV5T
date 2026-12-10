@@ -187,7 +187,7 @@ router.post("/request-mssv", async (req, res) => {
 
     res.json({
       success: true,
-      message: `Đã gửi yêu cầu. Admin chi Hội sẽ xử lý trong tối đa ${REQUEST_SLA_MINUTES} phút.`,
+      message: `Đã gửi yêu cầu. BCH chi Hội sẽ xử lý trong tối đa ${REQUEST_SLA_MINUTES} phút.`,
       trackingCode,
       deadlineAt,
       slaMinutes: REQUEST_SLA_MINUTES
