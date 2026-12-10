@@ -582,6 +582,9 @@ body {
   transition: var(--transition);
   max-width: 175px;
   flex-shrink: 0;
+  /* Nổi lên trên logo mờ (::after) của thẻ */
+  position: relative;
+  z-index: 1;
 }
 
 .id-card-barcode-wrap:hover {
