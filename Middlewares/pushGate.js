@@ -65,8 +65,9 @@ function invalidatePushRequiredCache() {
 // nên trả về tất cả danh tính hợp lệ thay vì chỉ cái đầu tiên.
 function identify(req) {
   const list = [];
+  const adminOnly = String(req.baseUrl || "").startsWith("/api/admin");
   try {
-    if (req.cookies?.studentToken) {
+    if (!adminOnly && req.cookies?.studentToken) {
       const d = jwt.verify(req.cookies.studentToken, process.env.JWT_SECRET);
       if (d.type === "student") list.push({ targetType: "student", targetId: d.studentId });
     }
@@ -76,7 +77,9 @@ function identify(req) {
   try {
     if (req.cookies?.adminToken) {
       const d = jwt.verify(req.cookies.adminToken, process.env.JWT_SECRET);
-      if (d.type === "admin" && d.role !== "super_admin") {
+      if (d.type === "admin") {
+        // Super admin được miễn hoàn toàn, dù thiết bị còn giữ token sinh viên cũ
+        if (d.role === "super_admin") return null;
         list.push({ targetType: "admin", targetId: d.username });
       }
     }
@@ -109,7 +112,7 @@ async function deviceHasPush(req, who) {
 async function requirePushDevice(req, res, next) {
   try {
     const whoList = identify(req);
-    if (!whoList.length) return next(); // chưa đăng nhập / super admin → route tự xử lý
+    if (!whoList || !whoList.length) return next(); // chưa đăng nhập / super admin → route tự xử lý
 
     if (!(await isPushRequired())) return next();
     // Cookie thiết bị được ký riêng cho từng tài khoản → khớp với bất kỳ danh tính nào là hợp lệ
