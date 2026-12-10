@@ -3251,6 +3251,7 @@ async function loadClassSupportList() {
         ${renderPersonRow("Chi Hội phó", item.chiHoiPho)}
         ${uyVienRows}
         ${renderPersonRow("CTV BCH", item.ctvBCH)}
+        ${(item.extraCtvBCHList || []).map(c => renderPersonRow("CTV BCH", c)).join("")}
       </div>`;
     }).join("");
   } catch (e) {

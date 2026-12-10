@@ -1499,6 +1499,10 @@ if (supportClassNameText) {
     ? renderPerson("CTV BCH", classSupport.ctvBCH)
     : ""
 }
+
+    ${(classSupport.extraCtvBCHList || [])
+      .map((person) => renderPerson("CTV BCH", person))
+      .join("")}
   `;
 } else {
       classBox.innerHTML = `

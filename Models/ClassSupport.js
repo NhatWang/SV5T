@@ -55,6 +55,12 @@ const classSupportSchema = new mongoose.Schema(
       default: () => ({})
     },
 
+    // CTV BCH thứ 2 trở đi (nếu chi Hội có nhiều hơn 1 CTV)
+    extraCtvBCHList: {
+      type: [personSchema],
+      default: []
+    },
+
     updatedBy: {
       type: String,
       default: "",
