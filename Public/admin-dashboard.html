@@ -84,6 +84,10 @@
         <span id="mssvRequestsPendingBadge" class="sidebar-badge hidden"></span>
       </button>
 
+      <button id="technicalTabBtn" class="tab-btn hidden" onclick="showAdminTab('technical', this)">
+        Kỹ thuật
+      </button>
+
       <button class="logout-btn" onclick="logoutAdmin()">
         Đăng xuất
       </button>
@@ -137,6 +141,7 @@
           </div>
         </div>
 
+        <div class="overview-tools-grid">
         <div id="fixActivatedSection" class="criterion-card hidden">
           <h3>Sửa trạng thái sinh viên đã tạo tài khoản</h3>
           <p>
@@ -148,67 +153,6 @@
             Cập nhật trạng thái hàng loạt
           </button>
           <p id="fixActivatedResult" class="fix-result-msg"></p>
-        </div>
-
-        <div id="maintenanceSection" class="criterion-card hidden">
-          <div class="maintenance-header">
-            <div>
-              <h3>Chế độ bảo trì</h3>
-              <p id="maintenanceDesc">
-                Khi bật, sinh viên sẽ thấy trang thông báo bảo trì thay vì truy cập hệ thống.
-                Admin vẫn đăng nhập và quản lý bình thường.
-              </p>
-            </div>
-            <label class="toggle-switch" title="Bật/tắt chế độ bảo trì">
-              <input type="checkbox" id="maintenanceToggle" onchange="onMaintenanceToggle(this)" />
-              <span class="toggle-track">
-                <span class="toggle-thumb"></span>
-              </span>
-            </label>
-          </div>
-          <div id="maintenanceCodeBox" style="display:none;margin-top:12px;padding:12px 14px;background:var(--surface-alt,#f9fafb);border:1px solid var(--border);border-radius:8px;">
-            <p style="margin:0 0 8px;font-size:0.9rem;font-weight:600;">Nhập mã bảo mật để xác nhận thao tác:</p>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <input type="password" id="maintenanceSecurityCode" placeholder="Mã bảo mật"
-                style="padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:0.93rem;width:160px;" />
-              <button onclick="confirmMaintenanceEnable()" style="padding:7px 16px;">Xác nhận</button>
-              <button onclick="cancelMaintenanceEnable()" style="padding:7px 16px;background:var(--surface);color:var(--text-primary);border:1px solid var(--border);">Huỷ</button>
-            </div>
-            <p id="maintenanceCodeError" style="margin:6px 0 0;font-size:0.85rem;color:var(--red);display:none;"></p>
-          </div>
-          <p id="maintenanceResult" class="fix-result-msg"></p>
-        </div>
-
-        <div id="aiStatusSection" class="criterion-card hidden">
-          <div class="maintenance-header">
-            <div>
-              <h3>Trạng thái AI (phân tích minh chứng)</h3>
-              <p style="margin:0;color:var(--text-secondary);font-size:0.9rem;">
-                Kiểm tra nhanh tình trạng kết nối AI (Azure OpenAI) dùng để tự động phân tích minh chứng sinh viên.
-              </p>
-            </div>
-            <span id="aiStatusBadge" class="sidebar-badge" style="position:static;">—</span>
-          </div>
-
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:12px;">
-            <div style="padding:10px 12px;background:var(--surface-alt,#f9fafb);border:1px solid var(--border);border-radius:8px;">
-              <div style="font-size:0.78rem;color:var(--text-secondary);">Model</div>
-              <div id="aiStatusModel" style="font-weight:600;">—</div>
-            </div>
-            <div style="padding:10px 12px;background:var(--surface-alt,#f9fafb);border:1px solid var(--border);border-radius:8px;">
-              <div style="font-size:0.78rem;color:var(--text-secondary);">Hoạt động gần nhất</div>
-              <div id="aiStatusLastActivity" style="font-weight:600;">—</div>
-            </div>
-            <div style="padding:10px 12px;background:var(--surface-alt,#f9fafb);border:1px solid var(--border);border-radius:8px;">
-              <div style="font-size:0.78rem;color:var(--text-secondary);">Lượt xử lý 24h qua</div>
-              <div id="aiStatus24h" style="font-weight:600;">—</div>
-            </div>
-          </div>
-
-          <div style="margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <button id="aiStatusTestBtn" onclick="testAiConnection()">Kiểm tra kết nối ngay</button>
-            <p id="aiStatusTestResult" class="fix-result-msg" style="margin:0;"></p>
-          </div>
         </div>
 
         <div id="broadcastPushSection" class="criterion-card hidden">
@@ -256,6 +200,85 @@
             <p style="color:var(--text-secondary);font-size:0.9rem;">Đang tải...</p>
           </div>
         </div>
+        </div>
+      </section>
+
+      <section id="technical" class="tab-content">
+        <h1>Kỹ thuật</h1>
+        <p style="color:var(--text-secondary);">Giám sát kết nối, trạng thái AI và chế độ bảo trì của hệ thống.</p>
+
+        <div id="systemHealthSection" class="criterion-card">
+          <div class="maintenance-header">
+            <div>
+              <h3>Kết nối của hệ thống</h3>
+              <p style="margin:0;color:var(--text-secondary);font-size:0.9rem;">
+                Tự động kiểm tra các kết nối mà trang web phụ thuộc, cập nhật mỗi vài giây khi đang mở tab này.
+              </p>
+            </div>
+            <span id="systemHealthBadge" class="sidebar-badge" style="position:static;">—</span>
+          </div>
+          <div id="systemHealthList" style="margin-top:12px;display:flex;flex-direction:column;gap:8px;"></div>
+          <div id="systemHealthServer" style="margin-top:12px;font-size:0.82rem;color:var(--text-secondary);"></div>
+          <p id="systemHealthUpdated" style="margin:6px 0 0;font-size:0.8rem;color:var(--text-secondary);"></p>
+        </div>
+
+        <div id="aiStatusSection" class="criterion-card hidden">
+          <div class="maintenance-header">
+            <div>
+              <h3>Trạng thái AI (phân tích minh chứng)</h3>
+              <p style="margin:0;color:var(--text-secondary);font-size:0.9rem;">
+                Thống kê hoạt động AI (Azure OpenAI) dùng để tự động phân tích minh chứng sinh viên. Tự động cập nhật.
+              </p>
+            </div>
+            <span id="aiStatusBadge" class="sidebar-badge" style="position:static;">—</span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:12px;">
+            <div style="padding:10px 12px;background:var(--surface-alt,#f9fafb);border:1px solid var(--border);border-radius:8px;">
+              <div style="font-size:0.78rem;color:var(--text-secondary);">Model</div>
+              <div id="aiStatusModel" style="font-weight:600;">—</div>
+            </div>
+            <div style="padding:10px 12px;background:var(--surface-alt,#f9fafb);border:1px solid var(--border);border-radius:8px;">
+              <div style="font-size:0.78rem;color:var(--text-secondary);">Hoạt động gần nhất</div>
+              <div id="aiStatusLastActivity" style="font-weight:600;">—</div>
+            </div>
+            <div style="padding:10px 12px;background:var(--surface-alt,#f9fafb);border:1px solid var(--border);border-radius:8px;">
+              <div style="font-size:0.78rem;color:var(--text-secondary);">Lượt xử lý 24h qua</div>
+              <div id="aiStatus24h" style="font-weight:600;">—</div>
+            </div>
+          </div>
+
+        </div>
+
+        <div id="maintenanceSection" class="criterion-card hidden">
+          <div class="maintenance-header">
+            <div>
+              <h3>Chế độ bảo trì</h3>
+              <p id="maintenanceDesc">
+                Khi bật, sinh viên sẽ thấy trang thông báo bảo trì thay vì truy cập hệ thống.
+                Admin vẫn đăng nhập và quản lý bình thường.
+              </p>
+            </div>
+            <label class="toggle-switch" title="Bật/tắt chế độ bảo trì">
+              <input type="checkbox" id="maintenanceToggle" onchange="onMaintenanceToggle(this)" />
+              <span class="toggle-track">
+                <span class="toggle-thumb"></span>
+              </span>
+            </label>
+          </div>
+          <div id="maintenanceCodeBox" style="display:none;margin-top:12px;padding:12px 14px;background:var(--surface-alt,#f9fafb);border:1px solid var(--border);border-radius:8px;">
+            <p style="margin:0 0 8px;font-size:0.9rem;font-weight:600;">Nhập mã bảo mật để xác nhận thao tác:</p>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input type="password" id="maintenanceSecurityCode" placeholder="Mã bảo mật"
+                style="padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:0.93rem;width:160px;" />
+              <button onclick="confirmMaintenanceEnable()" style="padding:7px 16px;">Xác nhận</button>
+              <button onclick="cancelMaintenanceEnable()" style="padding:7px 16px;background:var(--surface);color:var(--text-primary);border:1px solid var(--border);">Huỷ</button>
+            </div>
+            <p id="maintenanceCodeError" style="margin:6px 0 0;font-size:0.85rem;color:var(--red);display:none;"></p>
+          </div>
+          <p id="maintenanceResult" class="fix-result-msg"></p>
+        </div>
+
       </section>
 
      <section id="students" class="tab-content">

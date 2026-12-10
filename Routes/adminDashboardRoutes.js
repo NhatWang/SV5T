@@ -3925,6 +3925,24 @@ router.patch(
 );
 
 // ===============================
+// SYSTEM HEALTH (tab Kỹ thuật)
+// ===============================
+router.get(
+  "/system-health",
+  requireAdminAuth,
+  requireSuperAdmin,
+  async (req, res) => {
+    try {
+      const { checkSystemHealth } = require("../Utils/systemHealth");
+      res.json({ success: true, ...(await checkSystemHealth()) });
+    } catch (error) {
+      console.error("System health error:", error);
+      res.status(500).json({ success: false, message: "Lỗi server khi kiểm tra kết nối." });
+    }
+  }
+);
+
+// ===============================
 // AI STATUS
 // ===============================
 router.get(

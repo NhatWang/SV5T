@@ -145,6 +145,12 @@ function showAdminTab(tabId, button) {
     tab.classList.add("active");
   }
 
+  if (tabId === "technical") {
+    startTechnicalMonitoring();
+  } else {
+    stopTechnicalMonitoring();
+  }
+
   if (button) {
     button.classList.add("active");
   }
@@ -392,8 +398,10 @@ function initAdminDashboard() {
     const classSupportListSection = document.getElementById("classSupportListSection");
     if (classSupportListSection) classSupportListSection.classList.remove("hidden");
 
+    const technicalTabBtn = document.getElementById("technicalTabBtn");
+    if (technicalTabBtn) technicalTabBtn.classList.remove("hidden");
+
     loadMaintenanceStatus();
-    loadAiStatus();
     loadClassSupportList();
 
     const collectiveEvaluationTabBtn = document.getElementById(
@@ -3027,37 +3035,101 @@ async function loadAiStatus() {
   }
 }
 
-async function testAiConnection() {
-  const btn = document.getElementById("aiStatusTestBtn");
-  const resultEl = document.getElementById("aiStatusTestResult");
-  if (btn) btn.disabled = true;
-  if (resultEl) resultEl.textContent = "Đang kiểm tra kết nối...";
+// ── Tab Kỹ thuật: kiểm tra kết nối realtime (tự động, không cần bấm) ──────
+const SYSTEM_HEALTH_INTERVAL_MS = 8000;
+let systemHealthTimer = null;
+let systemHealthBusy = false;
+
+function startTechnicalMonitoring() {
+  stopTechnicalMonitoring();
+  refreshTechnicalTab();
+  systemHealthTimer = setInterval(refreshTechnicalTab, SYSTEM_HEALTH_INTERVAL_MS);
+}
+
+function stopTechnicalMonitoring() {
+  if (systemHealthTimer) {
+    clearInterval(systemHealthTimer);
+    systemHealthTimer = null;
+  }
+}
+
+async function refreshTechnicalTab() {
+  if (document.hidden || systemHealthBusy) return;
+  systemHealthBusy = true;
+  try {
+    await Promise.all([loadSystemHealth(), loadAiStatus()]);
+  } finally {
+    systemHealthBusy = false;
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && systemHealthTimer) refreshTechnicalTab();
+});
+
+function formatUptime(seconds) {
+  const d = Math.floor(seconds / 86400);
+  const h = Math.floor((seconds % 86400) / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  return d > 0 ? `${d} ngày ${h} giờ` : h > 0 ? `${h} giờ ${m} phút` : `${m} phút`;
+}
+
+async function loadSystemHealth() {
+  const list = document.getElementById("systemHealthList");
+  const badge = document.getElementById("systemHealthBadge");
+  const serverEl = document.getElementById("systemHealthServer");
+  const updatedEl = document.getElementById("systemHealthUpdated");
+  if (!list) return;
+
+  const STATUS = {
+    ok: { icon: "🟢", text: "Hoạt động", color: "var(--green,#16a34a)" },
+    error: { icon: "🔴", text: "Lỗi", color: "var(--red,#dc2626)" },
+    unconfigured: { icon: "⚪", text: "Chưa cấu hình", color: "var(--text-secondary,#6b7280)" }
+  };
 
   try {
-    const res = await fetch("/api/admin-dashboard/ai-status/test", {
-      method: "POST",
-      credentials: "include"
-    });
+    const res = await fetch("/api/admin-dashboard/system-health", { credentials: "include" });
     const data = await res.json();
+    if (!data.success) throw new Error(data.message || "Lỗi");
 
-    if (data.reachable) {
-      if (resultEl) {
-        resultEl.textContent = `✅ Kết nối AI hoạt động bình thường (${data.latencyMs}ms).`;
-        resultEl.style.color = "var(--green,#16a34a)";
-      }
-    } else {
-      if (resultEl) {
-        resultEl.textContent = `❌ Không kết nối được AI: ${data.errorMessage || "Lỗi không xác định"}`;
-        resultEl.style.color = "var(--red,#dc2626)";
-      }
+    list.innerHTML = data.checks.map((c) => {
+      const st = STATUS[c.status] || STATUS.error;
+      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px;background:var(--surface-alt,#f9fafb);border:1px solid var(--border);border-radius:8px;">
+        <div style="min-width:0;">
+          <div style="font-weight:600;">${st.icon} ${escapeHtml(c.label)}</div>
+          <div style="font-size:0.82rem;color:var(--text-secondary);word-break:break-word;">${escapeHtml(c.detail || "")}</div>
+        </div>
+        <div style="text-align:right;white-space:nowrap;">
+          <div style="font-weight:700;color:${st.color};">${st.text}</div>
+          ${c.status === "unconfigured" ? "" : `<div style="font-size:0.78rem;color:var(--text-secondary);">${c.latencyMs}ms</div>`}
+        </div>
+      </div>`;
+    }).join("");
+
+    const errors = data.checks.filter((c) => c.status === "error").length;
+    const unconfigured = data.checks.filter((c) => c.status === "unconfigured").length;
+    if (badge) {
+      badge.textContent = errors > 0 ? `${errors} kết nối lỗi`
+        : unconfigured > 0 ? `${unconfigured} chưa cấu hình` : "Tất cả bình thường";
+      badge.style.background = errors > 0 ? "var(--red,#dc2626)"
+        : unconfigured > 0 ? "var(--amber,#d97706)" : "var(--green,#16a34a)";
+      badge.style.color = "#fff";
+    }
+
+    if (serverEl && data.server) {
+      serverEl.textContent = `Máy chủ: chạy ${formatUptime(data.server.uptimeSeconds)} · RAM ${data.server.memoryMb}MB · Node ${data.server.nodeVersion}`;
+    }
+    if (updatedEl) {
+      updatedEl.textContent = `Cập nhật lúc ${new Date(data.checkedAt).toLocaleTimeString("vi-VN")} (tự động mỗi ${SYSTEM_HEALTH_INTERVAL_MS / 1000}s)`;
     }
   } catch (e) {
-    if (resultEl) {
-      resultEl.textContent = "❌ Lỗi khi kiểm tra kết nối AI.";
-      resultEl.style.color = "var(--red,#dc2626)";
+    console.error("Load system health error:", e);
+    if (badge) {
+      badge.textContent = "Mất kết nối máy chủ";
+      badge.style.background = "var(--red,#dc2626)";
+      badge.style.color = "#fff";
     }
-  } finally {
-    if (btn) btn.disabled = false;
+    if (updatedEl) updatedEl.textContent = "Không lấy được trạng thái, đang thử lại...";
   }
 }
 
