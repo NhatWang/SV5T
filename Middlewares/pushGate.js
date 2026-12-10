@@ -61,22 +61,29 @@ function invalidatePushRequiredCache() {
   _cacheExpiry = 0;
 }
 
+// Một thiết bị có thể đồng thời giữ cả studentToken lẫn adminToken (đổi tài khoản không xoá token cũ),
+// nên trả về tất cả danh tính hợp lệ thay vì chỉ cái đầu tiên.
 function identify(req) {
+  const list = [];
   try {
     if (req.cookies?.studentToken) {
       const d = jwt.verify(req.cookies.studentToken, process.env.JWT_SECRET);
-      if (d.type === "student") return { targetType: "student", targetId: d.studentId };
+      if (d.type === "student") list.push({ targetType: "student", targetId: d.studentId });
     }
+  } catch {
+    // token hỏng/hết hạn: bỏ qua
+  }
+  try {
     if (req.cookies?.adminToken) {
       const d = jwt.verify(req.cookies.adminToken, process.env.JWT_SECRET);
       if (d.type === "admin" && d.role !== "super_admin") {
-        return { targetType: "admin", targetId: d.username };
+        list.push({ targetType: "admin", targetId: d.username });
       }
     }
   } catch {
-    // token hỏng/hết hạn: để route tự trả 401
+    // token hỏng/hết hạn: bỏ qua
   }
-  return null;
+  return list;
 }
 
 // Trả về true nếu thiết bị đã bật push hợp lệ
@@ -101,11 +108,14 @@ async function deviceHasPush(req, who) {
 
 async function requirePushDevice(req, res, next) {
   try {
-    const who = identify(req);
-    if (!who) return next(); // chưa đăng nhập / super admin → route tự xử lý
+    const whoList = identify(req);
+    if (!whoList.length) return next(); // chưa đăng nhập / super admin → route tự xử lý
 
     if (!(await isPushRequired())) return next();
-    if (await deviceHasPush(req, who)) return next();
+    // Cookie thiết bị được ký riêng cho từng tài khoản → khớp với bất kỳ danh tính nào là hợp lệ
+    for (const who of whoList) {
+      if (await deviceHasPush(req, who)) return next();
+    }
 
     return res.status(403).json({
       success: false,
