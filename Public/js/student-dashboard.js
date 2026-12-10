@@ -1455,56 +1455,83 @@ if (supportClassNameText) {
 }
 
     if (classSupport) {
-  const uyVienBCHList = Array.isArray(classSupport.uyVienBCHList)
-    ? classSupport.uyVienBCHList
-    : [];
+      const uyVienBCHList = Array.isArray(classSupport.uyVienBCHList)
+        ? classSupport.uyVienBCHList
+        : [];
 
-  const renderPerson = (role, person) => {
-    return `
-      <div class="support-person">
-        <p class="support-role">${role}</p>
-        <p class="support-name">${person?.fullName || "Chưa cập nhật"}</p>
-        <p>Zalo/SĐT:
-          <strong>${person?.zalo || person?.phone || "Chưa cập nhật"}</strong>
-        </p>
-      </div>
-    `;
-  };
+      const renderPerson = (role, person) => {
+        const fullName = person?.fullName || "Chưa cập nhật";
+        const rawContact = String(person?.zalo || person?.phone || "").trim();
+        const digits = rawContact.replace(/\D/g, "");
+        const isUrl = /^https?:\/\//i.test(rawContact);
 
-  classBox.innerHTML = `
-    ${renderPerson("Chi Hội trưởng", classSupport.chiHoiTruong)}
+        let contactHtml = `<span class="support-contact-empty">Chưa cập nhật</span>`;
+        if (isUrl) {
+          contactHtml = `
+            <a class="support-contact-pill support-pill-zalo" href="${rawContact}" target="_blank" rel="noopener">
+              💬 Nhắn Zalo
+            </a>
+          `;
+        } else if (digits.length >= 9) {
+          contactHtml = `
+            <a class="support-contact-pill support-pill-phone" href="tel:${digits}" title="Gọi ${rawContact}">
+              📞 ${rawContact}
+            </a>
+            <a class="support-contact-pill support-pill-zalo" href="https://zalo.me/${digits}" target="_blank" rel="noopener" title="Mở Zalo ${rawContact}">
+              Zalo ↗
+            </a>
+          `;
+        } else if (rawContact) {
+          contactHtml = `<span class="support-contact-pill">${rawContact}</span>`;
+        }
 
-    ${
-  classSupport.chiHoiPho?.fullName ||
-  classSupport.chiHoiPho?.phone ||
-  classSupport.chiHoiPho?.zalo
-    ? renderPerson("Chi Hội phó", classSupport.chiHoiPho)
-    : ""
-}
+        return `
+          <div class="support-person">
+            <div class="support-person-info">
+              <span class="support-role">${role}</span>
+              <p class="support-name">${fullName}</p>
+            </div>
+            <div class="support-contact-actions">
+              ${contactHtml}
+            </div>
+          </div>
+        `;
+      };
 
-    ${
-      uyVienBCHList.length > 0
-        ? uyVienBCHList
-            .map((person, index) => {
-              return renderPerson(`Ủy viên BCH ${index + 1}`, person);
-            })
-            .join("")
-        : ""
-    }
+      classBox.innerHTML = `
+        <div class="support-person-list">
+          ${renderPerson("Chi Hội trưởng", classSupport.chiHoiTruong)}
 
-   ${
-  classSupport.ctvBCH?.fullName ||
-  classSupport.ctvBCH?.phone ||
-  classSupport.ctvBCH?.zalo
-    ? renderPerson("CTV BCH", classSupport.ctvBCH)
-    : ""
-}
+          ${
+            classSupport.chiHoiPho?.fullName ||
+            classSupport.chiHoiPho?.phone ||
+            classSupport.chiHoiPho?.zalo
+              ? renderPerson("Chi Hội phó", classSupport.chiHoiPho)
+              : ""
+          }
 
-    ${(classSupport.extraCtvBCHList || [])
-      .map((person) => renderPerson("CTV BCH", person))
-      .join("")}
-  `;
-} else {
+          ${
+            uyVienBCHList.length > 0
+              ? uyVienBCHList
+                  .map((person, index) => renderPerson(`Ủy viên BCH ${index + 1}`, person))
+                  .join("")
+              : ""
+          }
+
+          ${
+            classSupport.ctvBCH?.fullName ||
+            classSupport.ctvBCH?.phone ||
+            classSupport.ctvBCH?.zalo
+              ? renderPerson("CTV BCH", classSupport.ctvBCH)
+              : ""
+          }
+
+          ${(classSupport.extraCtvBCHList || [])
+            .map((person) => renderPerson("CTV BCH", person))
+            .join("")}
+        </div>
+      `;
+    } else {
       classBox.innerHTML = `
         <p class="status-text-warning">
           Chưa có thông tin hỗ trợ cho chi Hội ${data.student?.className || ""}.
@@ -1512,18 +1539,45 @@ if (supportClassNameText) {
       `;
     }
 
+    const fanpageUrl = global?.fanpageUrl || "#";
+    const fanpageName = global?.fanpageName || "Liên Chi hội Khoa Hóa học";
+    const supportEmail = global?.supportEmail || "";
+    const zaloGroupUrl = global?.zaloGroupUrl || "#";
+    const zaloGroupName = global?.zaloGroupName || "Hành trình cùng nhau 5 Tốt";
+
     globalBox.innerHTML = `
       <div class="support-link-list">
-        <a href="${global?.fanpageUrl || "#"}" target="_blank" rel="noopener">
-          Fanpage: ${global?.fanpageName || "Liên Chi hội"}
+        <a class="support-link-item" href="${fanpageUrl}" target="_blank" rel="noopener">
+          <span class="support-link-icon icon-fb" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+          </span>
+          <span class="support-link-text">
+            <strong>Fanpage chính thức</strong>
+            <span>${fanpageName}</span>
+          </span>
+          <span class="support-link-arrow" aria-hidden="true">↗</span>
         </a>
 
-        <a href="mailto:${global?.supportEmail || ""}">
-          Email: ${global?.supportEmail || "Chưa cập nhật"}
+        <a class="support-link-item" href="${supportEmail ? `mailto:${supportEmail}` : "#"}">
+          <span class="support-link-icon icon-mail" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+          </span>
+          <span class="support-link-text">
+            <strong>Email tiếp nhận phản hồi</strong>
+            <span>${supportEmail || "Chưa cập nhật"}</span>
+          </span>
+          <span class="support-link-arrow" aria-hidden="true">↗</span>
         </a>
 
-        <a href="${global?.zaloGroupUrl || "#"}" target="_blank" rel="noopener">
-          Group Zalo: ${global?.zaloGroupName || "Group Zalo hỗ trợ"}
+        <a class="support-link-item" href="${zaloGroupUrl}" target="_blank" rel="noopener">
+          <span class="support-link-icon icon-zalo" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+          </span>
+          <span class="support-link-text">
+            <strong>Group Zalo hỗ trợ SV5T</strong>
+            <span>${zaloGroupName}</span>
+          </span>
+          <span class="support-link-arrow" aria-hidden="true">↗</span>
         </a>
       </div>
     `;

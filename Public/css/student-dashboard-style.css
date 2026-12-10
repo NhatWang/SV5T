@@ -1603,19 +1603,242 @@ table tbody tr:hover {
 }
 
 .support-card h2 {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 800;
   color: var(--hcmus-navy);
-  margin-bottom: 14px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border-light);
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#supportClassNameText {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--hcmus-primary);
+  background: var(--hcmus-blue-light);
+  padding: 3px 10px;
+  border-radius: 999px;
 }
 
 .support-card p,
 .support-card li {
   font-size: 13.5px;
   color: var(--text-secondary);
-  line-height: 1.6;
+  line-height: 1.55;
+}
+
+/* Danh sách cán bộ Chi hội */
+.support-person-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.support-person {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.support-person:hover {
+  border-color: #cbd5e1;
+  background: #ffffff;
+}
+
+.support-person-info {
+  min-width: 0;
+}
+
+.support-role {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--hcmus-primary);
+  background: var(--hcmus-blue-light);
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-bottom: 4px;
+}
+
+.support-name {
+  font-size: 14.5px !important;
+  font-weight: 700;
+  color: var(--text-main) !important;
+  margin: 0 !important;
+  line-height: 1.35 !important;
+}
+
+.support-contact-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.support-contact-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text-main);
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.support-pill-phone:hover {
+  border-color: var(--hcmus-primary);
+  color: var(--hcmus-primary);
+  background: var(--hcmus-blue-light);
+}
+
+.support-pill-zalo {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+.support-pill-zalo:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+.support-contact-empty {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Danh sách kênh liên hệ LCH (Hyperlink cards) */
+.support-link-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.support-link-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 15px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: var(--text-main);
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+.support-link-item:hover {
+  background: #ffffff;
+  border-color: var(--hcmus-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -6px rgba(0, 82, 204, 0.2);
+}
+
+.support-link-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.support-link-icon.icon-fb {
+  background: #eff6ff;
+  color: #1877f2;
+}
+
+.support-link-icon.icon-mail {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.support-link-icon.icon-zalo {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.support-link-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.support-link-text strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 2px;
+}
+
+.support-link-text span {
+  display: block;
+  font-size: 12.5px;
+  color: var(--hcmus-primary);
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.support-link-arrow {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-muted);
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.support-link-item:hover .support-link-arrow {
+  transform: translate(2px, -2px);
+  color: var(--hcmus-primary);
+}
+
+.support-hotline-link {
+  display: inline-block;
+  font-weight: 700;
+  color: var(--hcmus-primary);
+  background: var(--hcmus-blue-light);
+  padding: 2px 8px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.support-hotline-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+  .support-person {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .support-contact-actions {
+    justify-content: flex-start;
+  }
 }
 
 .support-note-card {
