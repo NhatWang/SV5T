@@ -28,6 +28,12 @@ const adminSchema = new mongoose.Schema(
       trim: true
     },
 
+    // true = phải đổi mật khẩu ngay sau lần đăng nhập đầu bằng mật khẩu được cấp
+    mustChangePassword: {
+      type: Boolean,
+      default: false
+    },
+
     resetPasswordCodeHash: {
       type: String,
       default: ""

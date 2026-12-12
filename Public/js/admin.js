@@ -76,6 +76,11 @@ async function loginAdmin() {
       localStorage.setItem("adminRole", data.admin.role);
       localStorage.setItem("adminClassName", data.admin.className || "");
 
+      if (data.admin.mustChangePassword) {
+        window.location.href = "/admin-change-password.html";
+        return;
+      }
+
       finishAdminLoginRedirect("/admin-dashboard.html");
     }
   } catch (error) {

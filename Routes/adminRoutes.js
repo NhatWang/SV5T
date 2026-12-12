@@ -51,7 +51,8 @@ router.post("/login", async (req, res) => {
       admin: {
         username: admin.username,
         role: admin.role,
-        className: admin.className || ""
+        className: admin.className || "",
+        mustChangePassword: Boolean(admin.mustChangePassword)
       }
     });
   } catch (error) {
@@ -70,7 +71,8 @@ function createAdminToken(admin) {
       type: "admin",
       username: admin.username,
       role: admin.role,
-      className: admin.className || ""
+      className: admin.className || "",
+      mustChangePassword: Boolean(admin.mustChangePassword)
     },
     process.env.JWT_SECRET,
     {
@@ -113,7 +115,8 @@ router.get("/me", (req, res) => {
       admin: {
         username: decoded.username,
         role: decoded.role,
-        className: decoded.className || ""
+        className: decoded.className || "",
+        mustChangePassword: Boolean(decoded.mustChangePassword)
       }
     });
   } catch (error) {
@@ -121,6 +124,60 @@ router.get("/me", (req, res) => {
       success: false,
       message: "Phiên đăng nhập admin không hợp lệ hoặc đã hết hạn"
     });
+  }
+});
+
+// POST /api/admin/change-password — đổi mật khẩu khi đang đăng nhập (kể cả khi bị buộc đổi lần đầu)
+router.post("/change-password", async (req, res) => {
+  try {
+    const token = req.cookies.adminToken;
+    if (!token) {
+      return res.status(401).json({ success: false, message: "Chưa đăng nhập admin" });
+    }
+
+    let decoded;
+    try {
+      decoded = jwt.verify(token, process.env.JWT_SECRET);
+    } catch {
+      return res.status(401).json({ success: false, message: "Phiên đăng nhập không hợp lệ hoặc đã hết hạn" });
+    }
+    if (decoded.type !== "admin") {
+      return res.status(403).json({ success: false, message: "Token không hợp lệ" });
+    }
+
+    const { currentPassword, newPassword, confirmPassword } = req.body || {};
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      return res.status(400).json({ success: false, message: "Vui lòng nhập đầy đủ thông tin" });
+    }
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({ success: false, message: "Mật khẩu nhập lại không khớp" });
+    }
+    if (String(newPassword).length < 8) {
+      return res.status(400).json({ success: false, message: "Mật khẩu mới phải có ít nhất 8 ký tự" });
+    }
+    if (newPassword === currentPassword) {
+      return res.status(400).json({ success: false, message: "Mật khẩu mới phải khác mật khẩu hiện tại" });
+    }
+
+    const admin = await Admin.findOne({ username: decoded.username });
+    if (!admin) {
+      return res.status(404).json({ success: false, message: "Không tìm thấy tài khoản admin" });
+    }
+    if (!(await bcrypt.compare(currentPassword, admin.password))) {
+      return res.status(401).json({ success: false, message: "Mật khẩu hiện tại không đúng" });
+    }
+
+    admin.password = await bcrypt.hash(newPassword, 10);
+    admin.mustChangePassword = false;
+    await admin.save();
+
+    // Cấp lại token mới (không còn cờ bắt buộc đổi mật khẩu)
+    setAdminCookie(res, createAdminToken(admin));
+
+    res.json({ success: true, message: "Đổi mật khẩu thành công" });
+  } catch (error) {
+    console.error("Admin change password error:", error);
+    res.status(500).json({ success: false, message: "Lỗi server khi đổi mật khẩu" });
   }
 });
 
@@ -203,6 +260,7 @@ router.post("/reset-password", async (req, res) => {
     admin.resetPasswordCodeHash = "";
     admin.resetPasswordExpiresAt = null;
     admin.resetPasswordUsed = true;
+    admin.mustChangePassword = false;
 
     await admin.save();
 

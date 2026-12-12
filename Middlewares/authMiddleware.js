@@ -57,6 +57,14 @@ function requireAdminAuth(req, res, next) {
       });
     }
 
+    if (decoded.mustChangePassword) {
+      return res.status(403).json({
+        success: false,
+        code: "PASSWORD_CHANGE_REQUIRED",
+        message: "Bạn cần đổi mật khẩu trước khi sử dụng hệ thống."
+      });
+    }
+
     req.admin = decoded;
     next();
   } catch (error) {

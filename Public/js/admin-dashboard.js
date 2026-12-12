@@ -29,6 +29,11 @@ async function checkAdminSession() {
       return;
     }
 
+    if (data.admin.mustChangePassword) {
+      window.location.href = "/admin-change-password.html";
+      return;
+    }
+
     adminUsername = data.admin.username;
     adminRole = data.admin.role;
     adminClassName = data.admin.className || "";
