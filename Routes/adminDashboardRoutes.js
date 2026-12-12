@@ -36,6 +36,7 @@ const {
   requireSuperAdmin,
   requireClassPermission
 } = require("../Middlewares/authMiddleware");
+const { requireTechUnlock, unlockHandler, statusHandler } = require("../Middlewares/techGate");
 
 const {
   normalizeOrganizerLevel,
@@ -3765,15 +3766,12 @@ router.patch(
   "/maintenance-mode",
   requireAdminAuth,
   requireSuperAdmin,
+  requireTechUnlock,
   async (req, res) => {
     try {
-      const { enabled, securityCode } = req.body;
+      const { enabled } = req.body;
       if (typeof enabled !== "boolean") {
         return res.status(400).json({ success: false, message: "enabled phải là boolean." });
-      }
-      const MAINTENANCE_CODE = process.env.MAINTENANCE_CODE || "19062006";
-      if (String(securityCode || "").trim() !== MAINTENANCE_CODE) {
-        return res.status(403).json({ success: false, message: "Mã bảo mật không đúng." });
       }
       await SystemSettings.findOneAndUpdate(
         { key: "maintenanceMode" },
@@ -3796,7 +3794,13 @@ router.patch(
 );
 
 // ===============================
-// ĐỔI MẬT KHẨU SUPER ADMIN (tab Kỹ thuật) — cần mật khẩu hiện tại + mã bảo mật
+// MẬT KHẨU LỚP 2 CỦA TAB KỸ THUẬT
+// ===============================
+router.get("/tech/status", requireAdminAuth, requireSuperAdmin, statusHandler);
+router.post("/tech/unlock", requireAdminAuth, requireSuperAdmin, unlockHandler);
+
+// ===============================
+// ĐỔI MẬT KHẨU SUPER ADMIN (tab Kỹ thuật) — cần mật khẩu hiện tại
 // ===============================
 const superPwFailures = new Map(); // username -> { count, resetAt }
 const SUPER_PW_MAX_FAILS = 5;
@@ -3806,6 +3810,7 @@ router.post(
   "/super-admin/change-password",
   requireAdminAuth,
   requireSuperAdmin,
+  requireTechUnlock,
   async (req, res) => {
     try {
       const bcrypt = require("bcryptjs");
@@ -3826,15 +3831,11 @@ router.post(
         return res.status(status).json({ success: false, message });
       };
 
-      const { currentPassword, newPassword, confirmPassword, securityCode } = req.body || {};
-      if (!currentPassword || !newPassword || !confirmPassword || !securityCode) {
+      const { currentPassword, newPassword, confirmPassword } = req.body || {};
+      if (!currentPassword || !newPassword || !confirmPassword) {
         return res.status(400).json({ success: false, message: "Vui lòng nhập đầy đủ thông tin." });
       }
 
-      const SECURITY_CODE = process.env.MAINTENANCE_CODE || "19062006";
-      if (String(securityCode).trim() !== SECURITY_CODE) {
-        return fail(403, "Mã bảo mật không đúng.");
-      }
       if (newPassword !== confirmPassword) {
         return res.status(400).json({ success: false, message: "Mật khẩu nhập lại không khớp." });
       }
@@ -3999,7 +4000,7 @@ router.patch(
 // ===============================
 // BẮT BUỘC BẬT WEB PUSH (tab Kỹ thuật)
 // ===============================
-router.get("/push-required", requireAdminAuth, requireSuperAdmin, async (req, res) => {
+router.get("/push-required", requireAdminAuth, requireSuperAdmin, requireTechUnlock, async (req, res) => {
   try {
     const { isPushRequired } = require("../Middlewares/pushGate");
     const PushSubscription = require("../Models/PushSubscription");
@@ -4014,7 +4015,7 @@ router.get("/push-required", requireAdminAuth, requireSuperAdmin, async (req, re
   }
 });
 
-router.patch("/push-required", requireAdminAuth, requireSuperAdmin, async (req, res) => {
+router.patch("/push-required", requireAdminAuth, requireSuperAdmin, requireTechUnlock, async (req, res) => {
   try {
     const { invalidatePushRequiredCache, PUSH_REQUIRED_SETTING_KEY } = require("../Middlewares/pushGate");
     const required = req.body.required === true;
@@ -4038,6 +4039,7 @@ router.get(
   "/system-health",
   requireAdminAuth,
   requireSuperAdmin,
+  requireTechUnlock,
   async (req, res) => {
     try {
       const { checkSystemHealth } = require("../Utils/systemHealth");
@@ -4056,6 +4058,7 @@ router.get(
   "/ai-status",
   requireAdminAuth,
   requireSuperAdmin,
+  requireTechUnlock,
   async (req, res) => {
     try {
       const configured = Boolean(
@@ -4095,6 +4098,7 @@ router.post(
   "/ai-status/test",
   requireAdminAuth,
   requireSuperAdmin,
+  requireTechUnlock,
   async (req, res) => {
     const startedAt = Date.now();
 

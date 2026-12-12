@@ -242,6 +242,20 @@
         <h1>Kỹ thuật</h1>
         <p style="color:var(--text-secondary);">Giám sát kết nối, trạng thái AI và chế độ bảo trì của hệ thống.</p>
 
+        <div id="techLockBox" class="criterion-card" style="display:none;max-width:420px;">
+          <h3>🔒 Tab Kỹ thuật đang khoá</h3>
+          <p style="margin:0 0 10px;color:var(--text-secondary);font-size:0.9rem;">Nhập mật khẩu lớp 2 để tiếp tục.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="password" id="techPasswordInput" placeholder="Mật khẩu lớp 2" autocomplete="off"
+              onkeydown="if(event.key==='Enter')unlockTechnicalTab()"
+              style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:0.95rem;flex:1;min-width:160px;" />
+            <button onclick="unlockTechnicalTab()" style="padding:8px 18px;">Mở khoá</button>
+          </div>
+          <p id="techLockError" style="margin:8px 0 0;font-size:0.85rem;color:var(--red);display:none;"></p>
+        </div>
+
+        <div id="techContent" style="display:none;">
+
         <div id="systemHealthSection" class="criterion-card">
           <div class="maintenance-header">
             <div>
@@ -305,23 +319,54 @@
           <p id="pushRequiredResult" class="fix-result-msg"></p>
         </div>
 
-        <div id="superPasswordSection" class="criterion-card">
+        <div id="superPasswordSection" class="criterion-card super-password-card">
           <div class="maintenance-header">
             <div>
-              <h3>Đổi mật khẩu Super Admin</h3>
-              <p style="margin:0;color:var(--text-secondary);font-size:0.9rem;">
-                Đổi mật khẩu của tài khoản đang đăng nhập. Cần nhập mật khẩu hiện tại và mã bảo mật.
+              <div class="sp-title-row">
+                <h3>Đổi mật khẩu Super Admin</h3>
+                <span class="sp-security-badge">🔐 Bảo mật tài khoản</span>
+              </div>
+              <p class="sp-desc">
+                Đổi mật khẩu của tài khoản đang đăng nhập. Cần nhập mật khẩu hiện tại.
               </p>
             </div>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px;">
-            <input type="password" id="spCurrentPassword" placeholder="Mật khẩu hiện tại" autocomplete="current-password" />
-            <input type="password" id="spNewPassword" placeholder="Mật khẩu mới (tối thiểu 8 ký tự)" autocomplete="new-password" />
-            <input type="password" id="spConfirmPassword" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password" />
-            <input type="password" id="spSecurityCode" placeholder="Mã bảo mật" autocomplete="off" />
+
+          <div class="sp-form-grid">
+            <div class="sp-field">
+              <label for="spCurrentPassword">Mật khẩu hiện tại</label>
+              <div class="sp-input-wrap">
+                <input type="password" id="spCurrentPassword" placeholder="Nhập mật khẩu hiện tại" autocomplete="current-password" />
+                <button type="button" class="sp-eye-btn" onclick="const i=document.getElementById('spCurrentPassword');i.type=i.type==='password'?'text':'password';" aria-label="Hiện hoặc ẩn mật khẩu">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="sp-field">
+              <label for="spNewPassword">Mật khẩu mới</label>
+              <div class="sp-input-wrap">
+                <input type="password" id="spNewPassword" placeholder="Tối thiểu 8 ký tự" autocomplete="new-password" />
+                <button type="button" class="sp-eye-btn" onclick="const i=document.getElementById('spNewPassword');i.type=i.type==='password'?'text':'password';" aria-label="Hiện hoặc ẩn mật khẩu mới">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="sp-field">
+              <label for="spConfirmPassword">Nhập lại mật khẩu mới</label>
+              <div class="sp-input-wrap">
+                <input type="password" id="spConfirmPassword" placeholder="Xác nhận lại mật khẩu mới" autocomplete="new-password" />
+                <button type="button" class="sp-eye-btn" onclick="const i=document.getElementById('spConfirmPassword');i.type=i.type==='password'?'text':'password';" aria-label="Hiện hoặc ẩn mật khẩu xác nhận">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+            </div>
           </div>
-          <div style="margin-top:12px;">
-            <button onclick="submitSuperPasswordChange()" style="padding:8px 18px;">Đổi mật khẩu</button>
+
+          <div class="sp-actions">
+            <span class="sp-hint">Mật khẩu mới nên có ít nhất 8 ký tự gồm chữ và số.</span>
+            <button type="button" onclick="submitSuperPasswordChange()" class="sp-submit-btn">Đổi mật khẩu</button>
           </div>
           <p id="superPasswordResult" class="fix-result-msg"></p>
         </div>
@@ -342,18 +387,10 @@
               </span>
             </label>
           </div>
-          <div id="maintenanceCodeBox" style="display:none;margin-top:12px;padding:12px 14px;background:var(--surface-alt,#f9fafb);border:1px solid var(--border);border-radius:8px;">
-            <p style="margin:0 0 8px;font-size:0.9rem;font-weight:600;">Nhập mã bảo mật để xác nhận thao tác:</p>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <input type="password" id="maintenanceSecurityCode" placeholder="Mã bảo mật"
-                style="padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:0.93rem;width:160px;" />
-              <button onclick="confirmMaintenanceEnable()" style="padding:7px 16px;">Xác nhận</button>
-              <button onclick="cancelMaintenanceEnable()" style="padding:7px 16px;background:var(--surface);color:var(--text-primary);border:1px solid var(--border);">Huỷ</button>
-            </div>
-            <p id="maintenanceCodeError" style="margin:6px 0 0;font-size:0.85rem;color:var(--red);display:none;"></p>
-          </div>
           <p id="maintenanceResult" class="fix-result-msg"></p>
         </div>
+
+              </div>
 
       </section>
 

@@ -151,7 +151,7 @@ function showAdminTab(tabId, button) {
   }
 
   if (tabId === "technical") {
-    startTechnicalMonitoring();
+    openTechnicalTab();
   } else {
     stopTechnicalMonitoring();
   }
@@ -3040,6 +3040,61 @@ async function loadAiStatus() {
   }
 }
 
+// ── Mật khẩu lớp 2 của tab Kỹ thuật ──────────────────────────────────────
+function showTechLock(message) {
+  stopTechnicalMonitoring();
+  const lock = document.getElementById("techLockBox");
+  const content = document.getElementById("techContent");
+  const err = document.getElementById("techLockError");
+  const input = document.getElementById("techPasswordInput");
+  if (content) content.style.display = "none";
+  if (lock) lock.style.display = "block";
+  if (err) {
+    err.textContent = message || "";
+    err.style.display = message ? "block" : "none";
+  }
+  if (input) { input.value = ""; input.focus(); }
+}
+
+function showTechContent() {
+  const lock = document.getElementById("techLockBox");
+  const content = document.getElementById("techContent");
+  if (lock) lock.style.display = "none";
+  if (content) content.style.display = "block";
+  startTechnicalMonitoring();
+}
+
+async function openTechnicalTab() {
+  try {
+    const res = await fetch("/api/admin-dashboard/tech/status", { credentials: "include" });
+    const data = await res.json();
+    if (data.success && data.unlocked) showTechContent();
+    else showTechLock("");
+  } catch {
+    showTechLock("Không kiểm tra được trạng thái khoá.");
+  }
+}
+
+async function unlockTechnicalTab() {
+  const input = document.getElementById("techPasswordInput");
+  const password = input ? input.value : "";
+  if (!password) { showTechLock("Vui lòng nhập mật khẩu."); return; }
+  try {
+    const res = await fetch("/api/admin-dashboard/tech/unlock", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password })
+    });
+    const data = await res.json();
+    if (data.success) showTechContent();
+    else showTechLock(data.message || "Mật khẩu không đúng.");
+  } catch {
+    showTechLock("Không thể kết nối server.");
+  }
+}
+window.unlockTechnicalTab = unlockTechnicalTab;
+
 // ── Tab Kỹ thuật: kiểm tra kết nối realtime (tự động, không cần bấm) ──────
 const SYSTEM_HEALTH_INTERVAL_MS = 8000;
 let systemHealthTimer = null;
@@ -3093,8 +3148,7 @@ async function submitSuperPasswordChange() {
   const body = {
     currentPassword: val("spCurrentPassword"),
     newPassword: val("spNewPassword"),
-    confirmPassword: val("spConfirmPassword"),
-    securityCode: val("spSecurityCode")
+    confirmPassword: val("spConfirmPassword")
   };
   const show = (text, ok) => {
     if (!resultEl) return;
@@ -3102,7 +3156,7 @@ async function submitSuperPasswordChange() {
     resultEl.style.color = ok ? "var(--green,#16a34a)" : "var(--red,#dc2626)";
   };
 
-  if (!body.currentPassword || !body.newPassword || !body.confirmPassword || !body.securityCode) {
+  if (!body.currentPassword || !body.newPassword || !body.confirmPassword) {
     show("Vui lòng nhập đầy đủ thông tin.", false);
     return;
   }
@@ -3125,7 +3179,7 @@ async function submitSuperPasswordChange() {
     const data = await res.json();
     show(data.message || (data.success ? "Đã đổi mật khẩu." : "Không đổi được mật khẩu."), Boolean(data.success));
     if (data.success) {
-      ["spCurrentPassword", "spNewPassword", "spConfirmPassword", "spSecurityCode"].forEach((id) => {
+      ["spCurrentPassword", "spNewPassword", "spConfirmPassword"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.value = "";
       });
@@ -3188,6 +3242,7 @@ async function loadSystemHealth() {
   try {
     const res = await fetch("/api/admin-dashboard/system-health", { credentials: "include" });
     const data = await res.json();
+    if (data.code === "TECH_LOCKED") { showTechLock("Phiên mở khoá đã hết hạn, vui lòng nhập lại."); return; }
     if (!data.success) throw new Error(data.message || "Lỗi");
 
     list.innerHTML = data.checks.map((c) => {
@@ -3233,44 +3288,17 @@ async function loadSystemHealth() {
 
 function onMaintenanceToggle(checkbox) {
   const enabled = checkbox.checked;
-  checkbox.checked = !enabled;
-  const codeBox = document.getElementById("maintenanceCodeBox");
-  const codeInput = document.getElementById("maintenanceSecurityCode");
-  const codeError = document.getElementById("maintenanceCodeError");
-  if (codeBox) { codeBox.style.display = "block"; codeBox.dataset.target = enabled ? "1" : "0"; }
-  if (codeError) codeError.style.display = "none";
-  if (codeInput) { codeInput.value = ""; codeInput.focus(); }
+  checkbox.checked = !enabled; // chỉ đổi giao diện sau khi server xác nhận
+  const msg = enabled
+    ? "Bật chế độ bảo trì: sinh viên sẽ không truy cập được hệ thống. Tiếp tục?"
+    : "Tắt chế độ bảo trì và cho sinh viên truy cập lại. Tiếp tục?";
+  if (!confirm(msg)) return;
+  applyMaintenanceChange(enabled);
 }
 
-async function confirmMaintenanceEnable() {
-  const codeInput = document.getElementById("maintenanceSecurityCode");
-  const codeError = document.getElementById("maintenanceCodeError");
-  const codeBox = document.getElementById("maintenanceCodeBox");
-  const code = codeInput ? codeInput.value.trim() : "";
-  const targetEnabled = codeBox?.dataset.target === "1";
-
-  if (!code) {
-    if (codeError) { codeError.textContent = "Vui lòng nhập mã bảo mật."; codeError.style.display = "block"; }
-    return;
-  }
-
-  await applyMaintenanceChange(targetEnabled, code);
-}
-
-function cancelMaintenanceEnable() {
-  const codeBox = document.getElementById("maintenanceCodeBox");
-  const codeInput = document.getElementById("maintenanceSecurityCode");
-  const codeError = document.getElementById("maintenanceCodeError");
-  if (codeBox) codeBox.style.display = "none";
-  if (codeInput) codeInput.value = "";
-  if (codeError) codeError.style.display = "none";
-}
-
-async function applyMaintenanceChange(enabled, securityCode) {
+async function applyMaintenanceChange(enabled) {
   const checkbox = document.getElementById("maintenanceToggle");
   const result = document.getElementById("maintenanceResult");
-  const codeBox = document.getElementById("maintenanceCodeBox");
-  const codeError = document.getElementById("maintenanceCodeError");
   if (checkbox) checkbox.disabled = true;
 
   try {
@@ -3278,23 +3306,17 @@ async function applyMaintenanceChange(enabled, securityCode) {
       method: "PATCH",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ enabled, securityCode })
+      body: JSON.stringify({ enabled })
     });
     const data = await res.json();
     if (data.success) {
       if (checkbox) checkbox.checked = enabled;
-      if (codeBox) codeBox.style.display = "none";
       result.textContent = data.message;
       result.className = "fix-result-msg fix-result-msg--success";
       updateMaintenanceDesc(enabled);
     } else {
-      if (enabled && codeError) {
-        codeError.textContent = data.message || "Mã bảo mật không đúng.";
-        codeError.style.display = "block";
-      } else {
-        result.textContent = data.message || "Có lỗi xảy ra.";
-        result.className = "fix-result-msg fix-result-msg--error";
-      }
+      result.textContent = data.message || "Có lỗi xảy ra.";
+      result.className = "fix-result-msg fix-result-msg--error";
       if (checkbox) checkbox.checked = !enabled;
     }
   } catch (e) {
@@ -3321,8 +3343,6 @@ function updateMaintenanceDesc(enabled) {
 }
 
 window.onMaintenanceToggle = onMaintenanceToggle;
-window.confirmMaintenanceEnable = confirmMaintenanceEnable;
-window.cancelMaintenanceEnable = cancelMaintenanceEnable;
 
 // ── Broadcast Push Notification ───────────────────────────────────────────
 

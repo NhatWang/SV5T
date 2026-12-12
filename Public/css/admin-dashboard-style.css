@@ -366,6 +366,136 @@ body {
   grid-column: 1 / -1;
 }
 
+/* ── Đổi mật khẩu Super Admin ── */
+.super-password-card .sp-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.super-password-card .sp-title-row h3 {
+  margin: 0;
+}
+
+.sp-security-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--blue-mid);
+  background: var(--blue-light);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.sp-desc {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.sp-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  margin-top: 16px;
+}
+
+.sp-field label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.sp-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sp-input-wrap input {
+  width: 100%;
+  height: 40px;
+  padding: 0 38px 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: var(--text-primary);
+  background: var(--surface-alt);
+  outline: none;
+  transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+}
+
+.sp-input-wrap input:focus {
+  border-color: var(--blue-mid);
+  background: var(--white);
+  box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.12);
+}
+
+.sp-eye-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.sp-eye-btn:hover {
+  background: var(--blue-light);
+  color: var(--blue-mid);
+  box-shadow: none;
+}
+
+.sp-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.sp-hint {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.sp-submit-btn {
+  height: 38px;
+  padding: 0 20px;
+  white-space: nowrap;
+}
+
+@media (max-width: 680px) {
+  .sp-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sp-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 @media (max-width: 960px) {
   .overview-tools-grid {
     grid-template-columns: 1fr;
