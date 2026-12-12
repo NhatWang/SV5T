@@ -3087,6 +3087,55 @@ async function loadPushRequired() {
   }
 }
 
+async function submitSuperPasswordChange() {
+  const resultEl = document.getElementById("superPasswordResult");
+  const val = (id) => (document.getElementById(id) || {}).value || "";
+  const body = {
+    currentPassword: val("spCurrentPassword"),
+    newPassword: val("spNewPassword"),
+    confirmPassword: val("spConfirmPassword"),
+    securityCode: val("spSecurityCode")
+  };
+  const show = (text, ok) => {
+    if (!resultEl) return;
+    resultEl.textContent = text;
+    resultEl.style.color = ok ? "var(--green,#16a34a)" : "var(--red,#dc2626)";
+  };
+
+  if (!body.currentPassword || !body.newPassword || !body.confirmPassword || !body.securityCode) {
+    show("Vui lòng nhập đầy đủ thông tin.", false);
+    return;
+  }
+  if (body.newPassword !== body.confirmPassword) {
+    show("Mật khẩu nhập lại không khớp.", false);
+    return;
+  }
+  if (body.newPassword.length < 8) {
+    show("Mật khẩu mới phải có ít nhất 8 ký tự.", false);
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/admin-dashboard/super-admin/change-password", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    show(data.message || (data.success ? "Đã đổi mật khẩu." : "Không đổi được mật khẩu."), Boolean(data.success));
+    if (data.success) {
+      ["spCurrentPassword", "spNewPassword", "spConfirmPassword", "spSecurityCode"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+    }
+  } catch (e) {
+    console.error("Super password change error:", e);
+    show("Không thể kết nối server.", false);
+  }
+}
+
 async function onPushRequiredToggle(checkbox) {
   const resultEl = document.getElementById("pushRequiredResult");
   const required = checkbox.checked;

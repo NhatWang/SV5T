@@ -305,6 +305,27 @@
           <p id="pushRequiredResult" class="fix-result-msg"></p>
         </div>
 
+        <div id="superPasswordSection" class="criterion-card">
+          <div class="maintenance-header">
+            <div>
+              <h3>Đổi mật khẩu Super Admin</h3>
+              <p style="margin:0;color:var(--text-secondary);font-size:0.9rem;">
+                Đổi mật khẩu của tài khoản đang đăng nhập. Cần nhập mật khẩu hiện tại và mã bảo mật.
+              </p>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px;">
+            <input type="password" id="spCurrentPassword" placeholder="Mật khẩu hiện tại" autocomplete="current-password" />
+            <input type="password" id="spNewPassword" placeholder="Mật khẩu mới (tối thiểu 8 ký tự)" autocomplete="new-password" />
+            <input type="password" id="spConfirmPassword" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password" />
+            <input type="password" id="spSecurityCode" placeholder="Mã bảo mật" autocomplete="off" />
+          </div>
+          <div style="margin-top:12px;">
+            <button onclick="submitSuperPasswordChange()" style="padding:8px 18px;">Đổi mật khẩu</button>
+          </div>
+          <p id="superPasswordResult" class="fix-result-msg"></p>
+        </div>
+
         <div id="maintenanceSection" class="criterion-card hidden">
           <div class="maintenance-header">
             <div>

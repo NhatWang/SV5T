@@ -3796,6 +3796,77 @@ router.patch(
 );
 
 // ===============================
+// ĐỔI MẬT KHẨU SUPER ADMIN (tab Kỹ thuật) — cần mật khẩu hiện tại + mã bảo mật
+// ===============================
+const superPwFailures = new Map(); // username -> { count, resetAt }
+const SUPER_PW_MAX_FAILS = 5;
+const SUPER_PW_WINDOW_MS = 15 * 60 * 1000;
+
+router.post(
+  "/super-admin/change-password",
+  requireAdminAuth,
+  requireSuperAdmin,
+  async (req, res) => {
+    try {
+      const bcrypt = require("bcryptjs");
+      const username = req.admin.username;
+      const now = Date.now();
+
+      const rec = superPwFailures.get(username);
+      if (rec && rec.resetAt > now && rec.count >= SUPER_PW_MAX_FAILS) {
+        return res.status(429).json({
+          success: false,
+          message: "Nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút."
+        });
+      }
+      const fail = (status, message) => {
+        const r = superPwFailures.get(username);
+        if (!r || r.resetAt <= now) superPwFailures.set(username, { count: 1, resetAt: now + SUPER_PW_WINDOW_MS });
+        else r.count += 1;
+        return res.status(status).json({ success: false, message });
+      };
+
+      const { currentPassword, newPassword, confirmPassword, securityCode } = req.body || {};
+      if (!currentPassword || !newPassword || !confirmPassword || !securityCode) {
+        return res.status(400).json({ success: false, message: "Vui lòng nhập đầy đủ thông tin." });
+      }
+
+      const SECURITY_CODE = process.env.MAINTENANCE_CODE || "19062006";
+      if (String(securityCode).trim() !== SECURITY_CODE) {
+        return fail(403, "Mã bảo mật không đúng.");
+      }
+      if (newPassword !== confirmPassword) {
+        return res.status(400).json({ success: false, message: "Mật khẩu nhập lại không khớp." });
+      }
+      if (String(newPassword).length < 8) {
+        return res.status(400).json({ success: false, message: "Mật khẩu mới phải có ít nhất 8 ký tự." });
+      }
+      if (newPassword === currentPassword) {
+        return res.status(400).json({ success: false, message: "Mật khẩu mới phải khác mật khẩu hiện tại." });
+      }
+
+      const admin = await Admin.findOne({ username });
+      if (!admin) {
+        return res.status(404).json({ success: false, message: "Không tìm thấy tài khoản." });
+      }
+      if (!(await bcrypt.compare(currentPassword, admin.password))) {
+        return fail(401, "Mật khẩu hiện tại không đúng.");
+      }
+
+      admin.password = await bcrypt.hash(newPassword, 10);
+      admin.mustChangePassword = false;
+      await admin.save();
+      superPwFailures.delete(username);
+
+      res.json({ success: true, message: "Đã đổi mật khẩu super admin." });
+    } catch (error) {
+      console.error("Super admin change password error:", error);
+      res.status(500).json({ success: false, message: "Lỗi server khi đổi mật khẩu." });
+    }
+  }
+);
+
+// ===============================
 // YÊU CẦU TRA CỨU MSSV (sinh viên không tìm thấy mã số)
 // ===============================
 router.get(
