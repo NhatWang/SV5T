@@ -1,5 +1,5 @@
 /**
- * Chuyển toàn bộ họ và tên đã lưu sang IN HOA (Student, StudentIdRequest, Activity.participants, ClassSupport chi Hội trưởng/phó).
+ * Chuyển toàn bộ họ và tên đã lưu sang IN HOA (Student, StudentIdRequest, Activity.participants, ClassSupport: chi Hội trưởng/phó/ủy viên/CTV).
  * Cách dùng: node scripts/uppercaseNames.js [--dry-run]
  */
 require("dotenv").config();
@@ -43,17 +43,30 @@ async function fixActivities() {
 }
 
 async function fixClassSupport() {
-  const docs = await ClassSupport.collection.find({}, { projection: { chiHoiTruong: 1, chiHoiPho: 1 } }).toArray();
+  const docs = await ClassSupport.collection.find({}).toArray();
   const ops = [];
+  let people = 0;
+  const up = (person) => {
+    if (!person || typeof person.fullName !== "string") return person;
+    const u = upperName(person.fullName);
+    if (u !== person.fullName) { people += 1; return { ...person, fullName: u }; }
+    return person;
+  };
   for (const d of docs) {
     const $set = {};
-    for (const key of ["chiHoiTruong", "chiHoiPho"]) {
-      const name = d[key] && d[key].fullName;
-      if (typeof name === "string" && upperName(name) !== name) $set[`${key}.fullName`] = upperName(name);
+    for (const key of ["chiHoiTruong", "chiHoiPho", "ctvBCH"]) {
+      if (d[key] && up(d[key]) !== d[key]) $set[key] = up(d[key]);
+    }
+    for (const key of ["uyVienBCHList", "extraCtvBCHList"]) {
+      if (Array.isArray(d[key])) {
+        const before = people;
+        const list = d[key].map(up);
+        if (people !== before) $set[key] = list;
+      }
     }
     if (Object.keys($set).length) ops.push({ updateOne: { filter: { _id: d._id }, update: { $set } } });
   }
-  console.log(`ClassSupport (chi Hội trưởng/phó): ${ops.length}/${docs.length} cần đổi${DRY ? " (dry run)" : ""}`);
+  console.log(`ClassSupport (BCH): ${people} tên cần đổi ở ${ops.length}/${docs.length} chi Hội${DRY ? " (dry run)" : ""}`);
   if (!DRY && ops.length) await ClassSupport.collection.bulkWrite(ops);
 }
 

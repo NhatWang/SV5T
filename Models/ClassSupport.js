@@ -27,9 +27,9 @@ function buildPersonSchema(uppercaseName) {
   );
 }
 
-const personSchema = buildPersonSchema(false);
-// Chi Hội trưởng / chi Hội phó: họ tên luôn IN HOA
-const leaderSchema = buildPersonSchema(true);
+// Họ tên mọi thành viên BCH (chi Hội trưởng, phó, ủy viên, CTV) luôn IN HOA
+const personSchema = buildPersonSchema(true);
+const leaderSchema = personSchema;
 
 const classSupportSchema = new mongoose.Schema(
   {
