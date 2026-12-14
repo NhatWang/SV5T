@@ -1,27 +1,35 @@
 const mongoose = require("mongoose");
+const { upperName } = require("../Utils/nameCase");
 
-const personSchema = new mongoose.Schema(
-  {
-    fullName: {
-      type: String,
-      default: "",
-      trim: true
+function buildPersonSchema(uppercaseName) {
+  return new mongoose.Schema(
+    {
+      fullName: {
+        type: String,
+        default: "",
+        trim: true,
+        ...(uppercaseName ? { set: upperName } : {})
+      },
+
+      phone: {
+        type: String,
+        default: "",
+        trim: true
+      },
+
+      zalo: {
+        type: String,
+        default: "",
+        trim: true
+      }
     },
+    { _id: false }
+  );
+}
 
-    phone: {
-      type: String,
-      default: "",
-      trim: true
-    },
-
-    zalo: {
-      type: String,
-      default: "",
-      trim: true
-    }
-  },
-  { _id: false }
-);
+const personSchema = buildPersonSchema(false);
+// Chi Hội trưởng / chi Hội phó: họ tên luôn IN HOA
+const leaderSchema = buildPersonSchema(true);
 
 const classSupportSchema = new mongoose.Schema(
   {
@@ -33,13 +41,13 @@ const classSupportSchema = new mongoose.Schema(
     },
 
     chiHoiTruong: {
-      type: personSchema,
+      type: leaderSchema,
       default: () => ({})
     },
 
     // 0 hoặc 1 Chi Hội phó
     chiHoiPho: {
-      type: personSchema,
+      type: leaderSchema,
       default: () => ({})
     },
 

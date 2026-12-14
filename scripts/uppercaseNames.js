@@ -1,5 +1,5 @@
 /**
- * Chuyển toàn bộ họ và tên đã lưu sang IN HOA (Student, StudentIdRequest, Activity.participants).
+ * Chuyển toàn bộ họ và tên đã lưu sang IN HOA (Student, StudentIdRequest, Activity.participants, ClassSupport chi Hội trưởng/phó).
  * Cách dùng: node scripts/uppercaseNames.js [--dry-run]
  */
 require("dotenv").config();
@@ -8,6 +8,7 @@ const { upperName } = require("../Utils/nameCase");
 const Student = require("../Models/Student");
 const StudentIdRequest = require("../Models/StudentIdRequest");
 const Activity = require("../Models/Activity");
+const ClassSupport = require("../Models/ClassSupport");
 
 const DRY = process.argv.includes("--dry-run");
 
@@ -41,10 +42,26 @@ async function fixActivities() {
   if (!DRY && ops.length) await Activity.collection.bulkWrite(ops);
 }
 
+async function fixClassSupport() {
+  const docs = await ClassSupport.collection.find({}, { projection: { chiHoiTruong: 1, chiHoiPho: 1 } }).toArray();
+  const ops = [];
+  for (const d of docs) {
+    const $set = {};
+    for (const key of ["chiHoiTruong", "chiHoiPho"]) {
+      const name = d[key] && d[key].fullName;
+      if (typeof name === "string" && upperName(name) !== name) $set[`${key}.fullName`] = upperName(name);
+    }
+    if (Object.keys($set).length) ops.push({ updateOne: { filter: { _id: d._id }, update: { $set } } });
+  }
+  console.log(`ClassSupport (chi Hội trưởng/phó): ${ops.length}/${docs.length} cần đổi${DRY ? " (dry run)" : ""}`);
+  if (!DRY && ops.length) await ClassSupport.collection.bulkWrite(ops);
+}
+
 (async () => {
   await mongoose.connect(process.env.MONGO_URL);
   await fixSimple(Student, "Student");
   await fixSimple(StudentIdRequest, "StudentIdRequest");
   await fixActivities();
+  await fixClassSupport();
   await mongoose.disconnect();
 })().catch((e) => { console.error(e); process.exit(1); });
