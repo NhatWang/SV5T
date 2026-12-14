@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { upperName } = require("../Utils/nameCase");
 
 const completedByEnum = [
   "activity",
@@ -261,7 +262,8 @@ const studentSchema = new mongoose.Schema(
     fullName: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
+      set: upperName
     },
 
     className: {

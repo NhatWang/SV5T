@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { upperName } = require("../Utils/nameCase");
 
 const participantSchema = new mongoose.Schema(
   {
@@ -11,7 +12,8 @@ const participantSchema = new mongoose.Schema(
     fullName: {
       type: String,
       default: "",
-      trim: true
+      trim: true,
+      set: upperName
     },
 
     className: {

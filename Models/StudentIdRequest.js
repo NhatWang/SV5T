@@ -1,11 +1,13 @@
 const mongoose = require("mongoose");
+const { upperName } = require("../Utils/nameCase");
 
 const studentIdRequestSchema = new mongoose.Schema(
   {
     fullName: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
+      set: upperName
     },
 
     className: {
