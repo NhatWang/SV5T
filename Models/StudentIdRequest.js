@@ -44,6 +44,13 @@ const studentIdRequestSchema = new mongoose.Schema(
       default: ""
     },
 
+    // Lý do admin huỷ yêu cầu (hiển thị cho sinh viên khi tra cứu bằng mã theo dõi)
+    dismissReason: {
+      type: String,
+      default: "",
+      trim: true
+    },
+
     resolvedBy: {
       type: String,
       default: ""

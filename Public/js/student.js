@@ -311,7 +311,8 @@ async function checkRequestStatus() {
       return;
     }
 
-    showMessage(messageEl, "Yêu cầu này đã bị huỷ. Vui lòng liên hệ admin chi Hội để được hỗ trợ.", "error");
+    const reason = data.dismissReason ? ` Lý do: ${data.dismissReason}.` : "";
+    showMessage(messageEl, `Yêu cầu này đã bị huỷ.${reason} Vui lòng liên hệ admin chi Hội nếu cần hỗ trợ thêm.`, "error");
   } catch (error) {
     console.error("Check request status error:", error);
     showMessage(messageEl, "Không thể kết nối server", "error");

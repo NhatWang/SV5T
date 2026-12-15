@@ -3983,7 +3983,19 @@ router.patch(
         return res.status(403).json({ success: false, message: "Bạn chỉ được xử lý yêu cầu của chi Hội mình." });
       }
 
+      const reason = String((req.body || {}).reason || "").trim();
+      if (reason.length < 3) {
+        return res.status(400).json({
+          success: false,
+          message: "Vui lòng nhập lý do huỷ (ít nhất 3 ký tự) để sinh viên biết vì sao yêu cầu bị huỷ."
+        });
+      }
+      if (reason.length > 300) {
+        return res.status(400).json({ success: false, message: "Lý do huỷ tối đa 300 ký tự." });
+      }
+
       request.status = "dismissed";
+      request.dismissReason = reason;
       request.resolvedBy = req.admin.username;
       request.resolvedAt = new Date();
 

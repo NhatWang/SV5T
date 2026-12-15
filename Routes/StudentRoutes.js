@@ -231,6 +231,7 @@ router.post("/request-mssv/status", async (req, res) => {
       success: true,
       status: request.status,
       resolvedStudentId: request.resolvedStudentId || "",
+      dismissReason: request.status === "dismissed" ? request.dismissReason || "" : "",
       fullName: request.fullName,
       className: request.className,
       deadlineAt: request.deadlineAt,

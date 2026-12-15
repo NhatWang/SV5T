@@ -2911,7 +2911,7 @@ function renderMssvRequests(requests, statusFilter) {
         <p style="margin:10px 0 0;font-size:0.88rem;color:var(--text-secondary);">
           ${item.status === "resolved"
             ? `Đã xác nhận MSSV: <strong>${item.resolvedStudentId}</strong>`
-            : "Đã huỷ"}
+            : `Đã huỷ${item.dismissReason ? ` — lý do: <em>${escapeHtml(item.dismissReason)}</em>` : ""}`}
           ${item.resolvedBy ? ` — bởi ${item.resolvedBy}` : ""}
         </p>
       `;
@@ -2970,12 +2970,21 @@ async function resolveMssvRequest(id) {
 }
 
 async function dismissMssvRequest(id) {
-  if (!confirm("Huỷ yêu cầu này?")) return;
+  // Bắt buộc nhập lý do để sinh viên tra cứu bằng mã theo dõi hiểu vì sao bị huỷ
+  const input = prompt("Nhập lý do huỷ yêu cầu (sinh viên sẽ thấy lý do này khi tra cứu bằng mã theo dõi):");
+  if (input === null) return;
+  const reason = input.trim();
+  if (reason.length < 3) {
+    alert("Vui lòng nhập lý do huỷ (ít nhất 3 ký tự).");
+    return;
+  }
 
   try {
     const res = await fetch(`/api/admin-dashboard/mssv-requests/${id}/dismiss`, {
       method: "PATCH",
-      credentials: "include"
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reason })
     });
     const data = await res.json();
 
