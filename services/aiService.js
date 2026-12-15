@@ -246,7 +246,8 @@ async function extractTextFromFile(filePath, fileType) {
     if (fileType === "application/pdf") {
       const parser = new PDFParse({ url: `file://${filePath}`, verbosity: 0 });
       await parser.load();
-      const result = await parser.getText();
+      // Bỏ dấu phân trang mặc định ("-- 1 of 1 --") để PDF scan không bị tính là có chữ
+      const result = await parser.getText({ pageJoiner: "" });
       return result?.text?.trim() || "";
     }
 
