@@ -218,6 +218,29 @@ async function createAIReviewLog({
   }
 }
 
+// PDF dạng scan/ảnh chụp (không có lớp chữ): vẽ trang đầu thành ảnh PNG để AI đọc bằng vision.
+async function renderPdfFirstPageToPng(filePath) {
+  let parser;
+  try {
+    parser = new PDFParse({ url: `file://${filePath}`, verbosity: 0 });
+    await parser.load();
+    const result = await parser.getScreenshot({
+      partial: [1],
+      scale: 2,
+      imageBuffer: true,
+      imageDataUrl: false
+    });
+    const page = result?.pages?.[0];
+    if (!page?.data) return null;
+    return Buffer.from(page.data);
+  } catch (error) {
+    console.error("renderPdfFirstPageToPng error:", error.message);
+    return null;
+  } finally {
+    try { await parser?.destroy?.(); } catch {}
+  }
+}
+
 async function extractTextFromFile(filePath, fileType) {
   try {
     if (fileType === "application/pdf") {
@@ -246,6 +269,40 @@ async function extractTextFromFile(filePath, fileType) {
   }
 }
 
+async function analyzeImageBuffer(imageData, mimeType, category, awardLevel, studentContext) {
+  const base64Image = imageData.toString("base64");
+
+  const prompt = buildEvidencePrompt({
+    category,
+    awardLevel,
+    studentContext
+  });
+
+  if (!prompt) return null;
+
+  const text = await callAzureOpenAIWithImage({
+    system: prompt,
+    base64Image,
+    mimeType,
+    maxTokens: 1024
+  });
+
+  const parsed = safeParseAiJson(text);
+
+  if (!parsed) {
+    return {
+      ...getEmptyAiResult("AI đã phản hồi nhưng không đúng định dạng JSON. Cần admin kiểm tra thủ công."),
+      extractedText: text,
+      rawResponse: text
+    };
+  }
+
+  return {
+    ...parsed,
+    rawResponse: text
+  };
+}
+
 async function analyzeEvidenceWithAI(
   filePath,
   fileType,
@@ -256,42 +313,27 @@ async function analyzeEvidenceWithAI(
   try {
     // ── Xử lý ảnh: dùng OpenAI vision ────────────────────────────────────
     if (fileType === "image/png" || fileType === "image/jpeg") {
-      const imageData = fs.readFileSync(filePath);
-      const base64Image = imageData.toString("base64");
-
-      const prompt = buildEvidencePrompt({
+      return await analyzeImageBuffer(
+        fs.readFileSync(filePath),
+        fileType,
         category,
         awardLevel,
         studentContext
-      });
-
-      if (!prompt) return null;
-
-      const text = await callAzureOpenAIWithImage({
-        system: prompt,
-        base64Image,
-        mimeType: fileType,
-        maxTokens: 1024
-      });
-
-      const parsed = safeParseAiJson(text);
-
-      if (!parsed) {
-        return {
-          ...getEmptyAiResult("AI đã phản hồi nhưng không đúng định dạng JSON. Cần admin kiểm tra thủ công."),
-          extractedText: text,
-          rawResponse: text
-        };
-      }
-
-      return {
-        ...parsed,
-        rawResponse: text
-      };
+      );
     }
 
     // ── Xử lý PDF / DOCX: extract text rồi gửi lên OpenAI ────────────────
     const extractedText = await extractTextFromFile(filePath, fileType);
+
+    if (
+      fileType === "application/pdf" &&
+      (!extractedText || extractedText.length < 20)
+    ) {
+      const png = await renderPdfFirstPageToPng(filePath);
+      if (png) {
+        return await analyzeImageBuffer(png, "image/png", category, awardLevel, studentContext);
+      }
+    }
 
     if (!extractedText || extractedText.length < 20) {
       const unreadableReason =
