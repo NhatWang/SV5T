@@ -295,6 +295,10 @@ extractedInfo: {
     type: String,
     default: ""
   },
+  expiryDate: {
+    type: String,
+    default: ""
+  },
   semester: {
     type: String,
     default: ""

@@ -75,6 +75,7 @@ async function safeArchiveEvidenceToR2(evidence) {
       activityName: "",
       organizer: "",
       issueDate: "",
+      expiryDate: "",
       semester: "",
       academicYear: "",
       score: "",

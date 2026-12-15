@@ -122,6 +122,7 @@ function normalizeAiV2Result(aiResult, category, awardLevel, studentContext) {
     activityName: aiResult?.extractedInfo?.activityName || "",
     organizer: aiResult?.extractedInfo?.organizer || "",
     issueDate: aiResult?.extractedInfo?.issueDate || "",
+    expiryDate: aiResult?.extractedInfo?.expiryDate || "",
     semester: aiResult?.extractedInfo?.semester || "",
     academicYear: aiResult?.extractedInfo?.academicYear || "",
     score: aiResult?.extractedInfo?.score || "",
@@ -226,39 +227,46 @@ function applyAiSafetyRules(aiResult, category) {
     }
   }
 
-  // Kiểm tra ngày cấp có hợp lệ với năm học xét không
+  // Kiểm tra thời gian hợp lệ (mọi loại minh chứng): hợp lệ nếu ngày cấp nằm trong năm học xét,
+  // HOẶC còn hạn (hạn ghi trên minh chứng; chứng chỉ ngoại ngữ không ghi hạn thì tính 2 năm từ ngày cấp).
   const issueDateStr = result?.extractedInfo?.issueDate;
-  if (issueDateStr) {
-    const issueDate = parseIssueDateFlexible(issueDateStr);
-    if (issueDate && !isNaN(issueDate.getTime())) {
-      const isLanguageCert = result.foreignLanguageEvidenceType === "language_certificate";
+  const expiryDateStr = result?.extractedInfo?.expiryDate;
+  const parseOrNull = (v) => {
+    const d = v ? parseIssueDateFlexible(v) : null;
+    return d && !isNaN(d.getTime()) ? d : null;
+  };
+  const issueDate = parseOrNull(issueDateStr);
+  const explicitExpiry = parseOrNull(expiryDateStr);
 
-      let outOfPeriod;
+  if (issueDate || explicitExpiry) {
+    const isLanguageCert = result.foreignLanguageEvidenceType === "language_certificate";
+    const expiry =
+      explicitExpiry ||
+      (isLanguageCert && issueDate ? addYears(issueDate, LANGUAGE_CERT_VALID_YEARS) : null);
+
+    const issuedInPeriod =
+      issueDate && issueDate >= EVIDENCE_PERIOD_START && issueDate <= EVIDENCE_PERIOD_END;
+    const issuedNotAfterPeriod = !issueDate || issueDate <= EVIDENCE_PERIOD_END;
+    const stillValid = expiry && expiry >= EVIDENCE_PERIOD_START && issuedNotAfterPeriod;
+
+    if (!issuedInPeriod && !stillValid) {
       let detail;
-      if (isLanguageCert) {
-        // Chứng chỉ ngoại ngữ: hạn 2 năm từ ngày cấp
-        const expiry = addYears(issueDate, LANGUAGE_CERT_VALID_YEARS);
-        const expired = expiry < EVIDENCE_PERIOD_START;
-        const issuedAfterPeriod = issueDate > EVIDENCE_PERIOD_END;
-        outOfPeriod = expired || issuedAfterPeriod;
-        detail = expired
-          ? `Chứng chỉ ngoại ngữ cấp ngày ${issueDateStr} đã hết hạn (hiệu lực ${LANGUAGE_CERT_VALID_YEARS} năm kể từ ngày cấp) trước khi bắt đầu ${EVIDENCE_PERIOD_LABEL}.`
-          : `Ngày cấp chứng chỉ (${issueDateStr}) sau thời gian của ${EVIDENCE_PERIOD_LABEL}.`;
+      if (issueDate && issueDate > EVIDENCE_PERIOD_END) {
+        detail = `Ngày cấp minh chứng (${issueDateStr}) sau thời gian của ${EVIDENCE_PERIOD_LABEL}.`;
+      } else if (expiry) {
+        detail = `Minh chứng cấp ngày ${issueDateStr || "không rõ"} đã hết hạn${explicitExpiry ? ` (hạn ${expiryDateStr})` : ` (hiệu lực ${LANGUAGE_CERT_VALID_YEARS} năm kể từ ngày cấp)`} trước khi bắt đầu ${EVIDENCE_PERIOD_LABEL}.`;
       } else {
-        outOfPeriod = issueDate < EVIDENCE_PERIOD_START || issueDate > EVIDENCE_PERIOD_END;
-        detail = `Ngày cấp minh chứng (${issueDateStr}) nằm ngoài khoảng thời gian hợp lệ của ${EVIDENCE_PERIOD_LABEL}.`;
+        detail = `Ngày cấp minh chứng (${issueDateStr}) nằm ngoài khoảng thời gian hợp lệ của ${EVIDENCE_PERIOD_LABEL} và minh chứng không có thông tin còn hạn.`;
       }
 
-      if (outOfPeriod) {
-        if (!result.warningFlags.includes("date_out_of_period")) {
-          result.warningFlags.push("date_out_of_period");
-        }
-        result.missingInfo.push(detail);
-        result.isValid = null;
-        result.decision = "manual_review";
-        result.reason = `${result.reason ? result.reason + " " : ""}${detail} Không được tự động công nhận.`;
-        return result;
+      if (!result.warningFlags.includes("date_out_of_period")) {
+        result.warningFlags.push("date_out_of_period");
       }
+      result.missingInfo.push(detail);
+      result.isValid = null;
+      result.decision = "manual_review";
+      result.reason = `${result.reason ? result.reason + " " : ""}${detail} Không được tự động công nhận.`;
+      return result;
     }
   }
 

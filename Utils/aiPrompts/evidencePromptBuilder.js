@@ -92,6 +92,7 @@ JSON schema bắt buộc:
     "activityName": "",
     "organizer": "",
     "issueDate": "",
+    "expiryDate": "",
     "semester": "",
     "academicYear": "",
     "score": "",
@@ -113,11 +114,12 @@ JSON schema bắt buộc:
   "reason": ""
 }
 
-THỜI GIAN HỢP LỆ CỦA MINH CHỨNG:
-- Minh chứng chỉ được tính nếu ngày cấp (issueDate) nằm trong khoảng từ 31/08/2026 đến 15/09/2027 (năm học 2026–2027).
-- NGOẠI LỆ cho chứng chỉ ngoại ngữ (IELTS, TOEIC, TOEFL, ...): chứng chỉ có hạn 2 năm kể từ ngày cấp. Chứng chỉ được tính nếu còn hạn (ngày cấp + 2 năm) tại thời điểm bắt đầu năm học 2026–2027 (31/08/2026), tức ngày cấp từ 31/08/2024 trở đi, và được cấp không muộn hơn 15/09/2027. Chứng chỉ cấp trước đó coi như hết hạn.
-- Nếu xác định được issueDate và ngày đó không thỏa các quy định trên, thêm "date_out_of_period" vào warningFlags và ghi rõ vào reason.
-- Nếu không xác định được ngày cấp, hasDate = false, KHÔNG thêm "date_out_of_period".
+THỜI GIAN HỢP LỆ CỦA MINH CHỨNG (áp dụng cho mọi loại: chứng nhận, chứng chỉ, giấy khen, ...):
+- Ghi ngày cấp vào extractedInfo.issueDate. Nếu tài liệu có ghi hạn/ngày hết hiệu lực thì ghi vào extractedInfo.expiryDate (nếu không có thì để chuỗi rỗng).
+- Năm học xét là 2026–2027, từ 31/08/2026 đến 15/09/2027.
+- Minh chứng HỢP LỆ về thời gian nếu thỏa MỘT trong các điều kiện: (1) ngày cấp nằm trong khoảng 31/08/2026 – 15/09/2027; hoặc (2) minh chứng vẫn còn hạn (expiryDate từ 31/08/2026 trở đi) và đã được cấp không muộn hơn 15/09/2027; hoặc (3) là chứng chỉ ngoại ngữ (IELTS, TOEIC, TOEFL, ...) không ghi hạn: coi hạn là 2 năm kể từ ngày cấp, nên còn hạn nếu ngày cấp từ 31/08/2024 trở đi và không muộn hơn 15/09/2027.
+- Nếu xác định được ngày cấp hoặc hạn mà KHÔNG thỏa điều kiện nào ở trên, thêm "date_out_of_period" vào warningFlags và ghi rõ vào reason.
+- Nếu không xác định được ngày cấp lẫn hạn, hasDate = false, KHÔNG thêm "date_out_of_period".
 
 QUY TẮC RA QUYẾT ĐỊNH:
 - Nếu minh chứng rõ ràng hợp lệ, đúng sinh viên, đủ thông tin, confidence cao: decision = "auto_valid".
@@ -125,7 +127,7 @@ QUY TẮC RA QUYẾT ĐỊNH:
 - Nếu minh chứng không liên quan tiêu chí đang xét: isValid = false, decision = "reject_suggested".
 - Nếu tên/MSSV không khớp sinh viên đang upload: isValid = null, decision = "manual_review", warningFlags thêm "student_identity_mismatch".
 - Nếu không xác định được danh tính sinh viên: verification.matchesCurrentStudent = "unknown", warningFlags thêm "student_identity_unknown".
-- Nếu ngày cấp không thỏa thời gian hợp lệ nêu trên: isValid = null, decision = "manual_review", warningFlags thêm "date_out_of_period".
+- Nếu ngày cấp/hạn không thỏa thời gian hợp lệ nêu trên: isValid = null, decision = "manual_review", warningFlags thêm "date_out_of_period".
 - confidence phải là số từ 0 đến 100.
 `;
 }
