@@ -29,7 +29,7 @@ const RESET_KEYS = [
     $or: [
       { totalCompletedCriteria: { $gt: 0 } },
       { progressPercent: { $gt: 0 } },
-      { sv5tStatus: { $ne: "not_started" } },
+      { sv5tStatus: { $in: ["completed", "submitted", "approved", "rejected"] } },
       { "sv5tProgress.tinhNguyenTot.volunteerDays": { $gt: 0 } },
       { "sv5tProgress.hoiNhapTot.subProgress.kyNang": true },
       { "sv5tProgress.hoiNhapTot.subProgress.ngoaiNgu": true },
@@ -68,10 +68,18 @@ const RESET_KEYS = [
   console.log(`Đã xoá ${del.deletedCount} bản ghi minh chứng`);
 
   // 3. Reset tiến độ về mặc định
+  // Giữ trạng thái kích hoạt: đã kích hoạt → "in_progress", chưa → "not_started"
   const defaults = new Student({}).toObject();
   const $set = Object.fromEntries(RESET_KEYS.map((k) => [k, defaults[k]]));
-  const upd = await Student.updateMany({ _id: { $in: students.map((s) => s._id) } }, { $set });
-  console.log(`Đã reset tiến độ ${upd.modifiedCount} sinh viên`);
+  let modified = 0;
+  for (const st of students) {
+    const r = await Student.updateOne(
+      { _id: st._id },
+      { $set: { ...$set, sv5tStatus: st.isActivated ? "in_progress" : "not_started" } }
+    );
+    modified += r.modifiedCount;
+  }
+  console.log(`Đã reset tiến độ ${modified} sinh viên`);
 
   await mongoose.disconnect();
 })().catch((e) => { console.error("Lỗi:", e); process.exit(1); });
