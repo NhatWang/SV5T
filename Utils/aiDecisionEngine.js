@@ -1,8 +1,19 @@
 const PROMPT_VERSION = "sv5t_evidence_ai_v2.0";
 
-// Khoảng thời gian hợp lệ của minh chứng (năm học 2025–2026)
-const EVIDENCE_PERIOD_START = new Date("2025-09-15T00:00:00+07:00");
-const EVIDENCE_PERIOD_END   = new Date("2026-08-31T23:59:59+07:00");
+// Khoảng thời gian hợp lệ của minh chứng (năm học 2026–2027: 31/08/2026 – 15/09/2027)
+const EVIDENCE_PERIOD_START = new Date("2026-08-31T00:00:00+07:00");
+const EVIDENCE_PERIOD_END   = new Date("2027-09-15T23:59:59+07:00");
+const EVIDENCE_PERIOD_LABEL = "năm học 2026–2027 (31/08/2026 – 15/09/2027)";
+
+// Chứng chỉ ngoại ngữ (vd. IELTS) có hạn 2 năm tính từ ngày cấp: chỉ cần còn hạn tại thời điểm
+// bắt đầu năm học xét và đã được cấp trước khi kết thúc năm học xét.
+const LANGUAGE_CERT_VALID_YEARS = 2;
+
+function addYears(date, years) {
+  const d = new Date(date.getTime());
+  d.setUTCFullYear(d.getUTCFullYear() + years);
+  return d;
+}
 
 /**
  * Parse ngày từ chuỗi linh hoạt (dd/mm/yyyy, yyyy-mm-dd, tháng chữ, v.v.)
@@ -215,23 +226,37 @@ function applyAiSafetyRules(aiResult, category) {
     }
   }
 
-  // Kiểm tra ngày cấp nằm trong khoảng hợp lệ (15/9/2025 – 31/8/2026)
+  // Kiểm tra ngày cấp có hợp lệ với năm học xét không
   const issueDateStr = result?.extractedInfo?.issueDate;
   if (issueDateStr) {
     const issueDate = parseIssueDateFlexible(issueDateStr);
     if (issueDate && !isNaN(issueDate.getTime())) {
-      const outOfPeriod = issueDate < EVIDENCE_PERIOD_START || issueDate > EVIDENCE_PERIOD_END;
+      const isLanguageCert = result.foreignLanguageEvidenceType === "language_certificate";
+
+      let outOfPeriod;
+      let detail;
+      if (isLanguageCert) {
+        // Chứng chỉ ngoại ngữ: hạn 2 năm từ ngày cấp
+        const expiry = addYears(issueDate, LANGUAGE_CERT_VALID_YEARS);
+        const expired = expiry < EVIDENCE_PERIOD_START;
+        const issuedAfterPeriod = issueDate > EVIDENCE_PERIOD_END;
+        outOfPeriod = expired || issuedAfterPeriod;
+        detail = expired
+          ? `Chứng chỉ ngoại ngữ cấp ngày ${issueDateStr} đã hết hạn (hiệu lực ${LANGUAGE_CERT_VALID_YEARS} năm kể từ ngày cấp) trước khi bắt đầu ${EVIDENCE_PERIOD_LABEL}.`
+          : `Ngày cấp chứng chỉ (${issueDateStr}) sau thời gian của ${EVIDENCE_PERIOD_LABEL}.`;
+      } else {
+        outOfPeriod = issueDate < EVIDENCE_PERIOD_START || issueDate > EVIDENCE_PERIOD_END;
+        detail = `Ngày cấp minh chứng (${issueDateStr}) nằm ngoài khoảng thời gian hợp lệ của ${EVIDENCE_PERIOD_LABEL}.`;
+      }
+
       if (outOfPeriod) {
         if (!result.warningFlags.includes("date_out_of_period")) {
           result.warningFlags.push("date_out_of_period");
         }
-        result.missingInfo.push(
-          `Ngày cấp minh chứng (${issueDateStr}) nằm ngoài khoảng thời gian hợp lệ của năm học 2025–2026 (15/09/2025 – 31/08/2026).`
-        );
+        result.missingInfo.push(detail);
         result.isValid = null;
         result.decision = "manual_review";
-        result.reason =
-          `${result.reason ? result.reason + " " : ""}Minh chứng có ngày cấp ngoài năm học 2025–2026 nên không được tự động công nhận.`;
+        result.reason = `${result.reason ? result.reason + " " : ""}${detail} Không được tự động công nhận.`;
         return result;
       }
     }
