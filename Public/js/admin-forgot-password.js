@@ -18,8 +18,8 @@ async function submitResetPassword() {
     return;
   }
 
-  if (newPassword.length < 6) {
-    message.textContent = "Mật khẩu mới phải có ít nhất 6 ký tự";
+  if (newPassword.length < 8) {
+    message.textContent = "Mật khẩu mới phải có ít nhất 8 ký tự";
     return;
   }
 

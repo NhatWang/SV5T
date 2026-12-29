@@ -61,7 +61,8 @@ async function main() {
       username,
       password: hashedPassword,
       role: "admin",
-      className
+      className,
+      mustChangePassword: true
     });
 
     created += 1;

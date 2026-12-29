@@ -408,6 +408,7 @@ function initAdminDashboard() {
 
     loadMaintenanceStatus();
     loadClassSupportList();
+    setupClassAdminReset();
 
     const collectiveEvaluationTabBtn = document.getElementById(
       "collectiveEvaluationTabBtn"
@@ -1725,6 +1726,88 @@ async function generateStudentResetCode() {
     resultBox.innerHTML = `
       <p class="msg-error">Không thể kết nối server.</p>
     `;
+  }
+}
+
+function setupClassAdminReset() {
+  document.getElementById("classAdminResetSection")?.classList.remove("hidden");
+  const label = document.getElementById("resetPasswordTabLabel");
+  if (label) label.textContent = "Reset mật khẩu";
+  const title = document.getElementById("resetPasswordTitle");
+  if (title) title.textContent = "Reset mật khẩu";
+  loadClassAdmins();
+}
+
+async function loadClassAdmins() {
+  const select = document.getElementById("resetClassAdminSelect");
+  if (!select) return;
+
+  try {
+    const res = await fetch("/api/admin-dashboard/admins", { credentials: "include" });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.message);
+
+    select.innerHTML =
+      `<option value="">Chọn tài khoản</option>` +
+      data.admins
+        .map((a) => {
+          const note = a.mustChangePassword ? " (chưa đổi mật khẩu lần đầu)" : "";
+          return `<option value="${escapeHtml(a.username)}">${escapeHtml(a.className)} — ${escapeHtml(a.username)}${note}</option>`;
+        })
+        .join("");
+  } catch (error) {
+    console.error("Load class admins error:", error);
+    select.innerHTML = `<option value="">Không tải được danh sách</option>`;
+  }
+}
+
+async function generateClassAdminResetCode() {
+  const select = document.getElementById("resetClassAdminSelect");
+  const resultBox = document.getElementById("classAdminResetResult");
+  if (!select || !resultBox) return;
+
+  const showError = (text) => {
+    resultBox.classList.remove("hidden");
+    resultBox.innerHTML = `<p class="msg-error">${escapeHtml(text)}</p>`;
+  };
+
+  resultBox.classList.add("hidden");
+  resultBox.innerHTML = "";
+
+  const username = select.value;
+  if (!username) {
+    showError("Vui lòng chọn tài khoản admin chi Hội.");
+    return;
+  }
+
+  try {
+    const res = await fetch(
+      `/api/admin-dashboard/admins/${encodeURIComponent(username)}/generate-reset-code`,
+      { method: "POST", credentials: "include" }
+    );
+    const data = await res.json();
+
+    if (!data.success) {
+      showError(data.message || "Không thể tạo mã reset.");
+      return;
+    }
+
+    resultBox.classList.remove("hidden");
+    resultBox.innerHTML = `
+      <div class="reset-result-header">
+        <h3>Mã reset đã tạo</h3>
+        <p>Mã này chỉ hiển thị một lần. Hãy gửi cho đúng người phụ trách tài khoản.</p>
+      </div>
+      <div class="reset-student-info">
+        <p><strong>Tài khoản:</strong> ${escapeHtml(data.admin.username)}</p>
+        <p><strong>chi Hội:</strong> ${escapeHtml(data.admin.className)}</p>
+      </div>
+      <div class="reset-code-display">${escapeHtml(data.resetCode)}</div>
+      <p class="helper-text">Mã có hiệu lực trong ${escapeHtml(data.expiresInMinutes || 10)} phút.</p>
+    `;
+  } catch (error) {
+    console.error("Generate class admin reset code error:", error);
+    showError("Không thể kết nối server.");
   }
 }
 

@@ -1149,7 +1149,8 @@ td button:nth-child(3):hover { background: #b45309; }
   color: var(--gray-700);
 }
 
-.reset-admin-form input {
+.reset-admin-form input,
+.reset-admin-form select {
   width: 100%;
   max-width: 360px;
   padding: 12px 14px;
@@ -1162,9 +1163,15 @@ td button:nth-child(3):hover { background: #b45309; }
   background: var(--white);
 }
 
-.reset-admin-form input:focus {
+.reset-admin-form input:focus,
+.reset-admin-form select:focus {
   border-color: var(--blue-mid);
   box-shadow: 0 0 0 3px rgba(21, 96, 200, 0.14);
+}
+
+.reset-admin-form select {
+  display: block;
+  background: var(--white);
 }
 
 .reset-result-box {

@@ -127,7 +127,7 @@ router.get("/me", (req, res) => {
   }
 });
 
-// POST /api/admin/change-password — đổi mật khẩu khi đang đăng nhập (kể cả khi bị buộc đổi lần đầu)
+// POST /api/admin/change-password — đổi mật khẩu lần đầu (không cần mã). Các lần sau, admin chi Hội phải dùng mã reset do super admin cấp (/reset-password)
 router.post("/change-password", async (req, res) => {
   try {
     const token = req.cookies.adminToken;
@@ -162,6 +162,13 @@ router.post("/change-password", async (req, res) => {
     const admin = await Admin.findOne({ username: decoded.username });
     if (!admin) {
       return res.status(404).json({ success: false, message: "Không tìm thấy tài khoản admin" });
+    }
+    // Đọc cờ từ DB (không tin token cũ)
+    if (admin.role === "admin" && !admin.mustChangePassword) {
+      return res.status(403).json({
+        success: false,
+        message: "Để đổi mật khẩu, vui lòng liên hệ super admin để lấy mã reset."
+      });
     }
     if (!(await bcrypt.compare(currentPassword, admin.password))) {
       return res.status(401).json({ success: false, message: "Mật khẩu hiện tại không đúng" });
@@ -213,10 +220,10 @@ router.post("/reset-password", async (req, res) => {
       });
     }
 
-    if (String(newPassword).length < 6) {
+    if (String(newPassword).length < 8) {
       return res.status(400).json({
         success: false,
-        message: "Mật khẩu mới phải có ít nhất 6 ký tự"
+        message: "Mật khẩu mới phải có ít nhất 8 ký tự"
       });
     }
 

@@ -3470,6 +3470,29 @@ router.get(
 );
 
 // ===============================
+// SUPER ADMIN: DANH SÁCH TÀI KHOẢN ADMIN CHI HỘI
+// ===============================
+
+router.get(
+  "/admins",
+  requireAdminAuth,
+  requireSuperAdmin,
+  async (req, res) => {
+    try {
+      const admins = await Admin.find({ role: "admin" })
+        .select("username className mustChangePassword -_id")
+        .sort({ className: 1 })
+        .lean();
+
+      return res.json({ success: true, admins });
+    } catch (error) {
+      console.error("List class admins error:", error);
+      return res.status(500).json({ success: false, message: "Lỗi server." });
+    }
+  }
+);
+
+// ===============================
 // SUPER ADMIN: TẠO MÃ RESET MẬT KHẨU CHO ADMIN
 // ===============================
 
